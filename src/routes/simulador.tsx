@@ -1,0 +1,68 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Play, Send } from "lucide-react";
+import { toast } from "sonner";
+import { PageHeader, TagBadge } from "@/components/app/AppShell";
+import { useStore } from "@/lib/store";
+import { parseIncoming, samplePayload } from "@/lib/evolution";
+import type { TriggerType } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
+
+export const Route = createFileRoute("/simulador")({
+  head: () => ({ meta: [{ title: "Simulador — Rota Atende" }, { name: "description", content: "Teste o recebimento de mensagens e os disparos automáticos com dados de exemplo." }, { property: "og:title", content: "Simulador — Rota Atende" }, { property: "og:description", content: "Playground de mensagens e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  component: Sim,
+});
+const presets = ["Oi! Quanto custa o passeio de buggy para 2 pessoas?", "Quero fechar o mergulho em Maracajaú, me manda o pix", "Paguei! Segue o comprovante", "Tem catamarã no pôr do sol amanhã?"];
+
+function Sim() {
+  const { receiveMessage, triggerEvent, customers, logs } = useStore();
+  const [phone, setPhone] = useState("5584991234567"); const [name, setName] = useState("Carlos Mendes");
+  const [text, setText] = useState<string>(presets[0] ?? "");
+  const [payload, setPayload] = useState(""); const [lastId, setLastId] = useState<string>();
+  const [target, setTarget] = useState<string>(customers[0]?.id ?? "");
+  const last = customers.find((c) => c.id === lastId);
+
+  const send = (raw?: string): void => {
+    try {
+      const p = raw ? JSON.parse(raw) : samplePayload(phone, name, text);
+      setPayload(JSON.stringify(p, null, 2));
+      const m = parseIncoming(p); if (!m) { toast.error("Evento ignorado (não é mensagem recebida)"); return; }
+      const c = receiveMessage(m.phone, m.text, m.name); setLastId(c.id); toast.success("Webhook processado");
+    } catch { toast.error("JSON inválido"); }
+  };
+  const fire = (t: TriggerType): void => { if (!target) return; const n = triggerEvent(target, t); n ? toast.success(`${n} fluxo(s) executado(s)`) : toast("Nenhum fluxo ativo para esse gatilho"); };
+
+  return (
+    <div>
+      <PageHeader title="Simulador" subtitle="Playground para testar webhook e réguas sem WhatsApp real" />
+      <div className="grid gap-6 p-8 xl:grid-cols-2">
+        <Card className="space-y-3 p-6">
+          <h3 className="font-display text-lg">1. Simular mensagem recebida</h3>
+          <div className="grid grid-cols-2 gap-2"><Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Telefone" /><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome" /></div>
+          <div className="flex flex-wrap gap-1">{presets.map((p) => <button key={p} onClick={() => setText(p)} className="rounded-full bg-secondary px-2 py-1 text-xs">{p.slice(0, 32)}…</button>)}</div>
+          <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} />
+          <Button onClick={() => send()}><Send className="mr-1 h-4 w-4" />Enviar como webhook</Button>
+          {payload && <><div className="text-xs text-muted-foreground">Payload Evolution (editável — reenvie para testar):</div>
+            <Textarea className="font-mono text-xs" rows={10} value={payload} onChange={(e) => setPayload(e.target.value)} />
+            <Button variant="outline" size="sm" onClick={() => send(payload)}>Reenviar payload editado</Button></>}
+          {last && <div className="rounded-lg border bg-muted/40 p-3 text-sm"><div className="font-medium">{last.name} → <Link to="/atendimento" search={{ c: last.id }} className="text-primary">abrir conversa</Link></div>
+            <div className="my-1 text-muted-foreground">{last.summary}</div><div className="flex flex-wrap gap-1">{last.tags.map((t) => <TagBadge key={t} tag={t} />)}</div></div>}
+        </Card>
+        <Card className="space-y-3 p-6">
+          <h3 className="font-display text-lg">2. Disparar gatilho manualmente</h3>
+          <select className="w-full rounded-md border bg-background p-2 text-sm" value={target} onChange={(e) => setTarget(e.target.value)}>{customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => fire("pagamento_pendente")}><Play className="mr-1 h-3 w-3" />Pagamento pendente</Button>
+            <Button variant="outline" onClick={() => fire("sem_resposta")}><Play className="mr-1 h-3 w-3" />Tempo sem resposta</Button>
+          </div>
+          <h3 className="pt-4 font-display text-lg">Logs de disparos</h3>
+          <div className="max-h-[480px] space-y-2 overflow-y-auto">{logs.length === 0 && <p className="text-sm text-muted-foreground">Nada disparado ainda.</p>}
+            {logs.map((l) => <div key={l.id} className="rounded-lg border p-2 text-xs"><div className="font-medium">{customers.find((c) => c.id === l.customerId)?.name} · {l.action} <span className="text-muted-foreground">({l.flowName}) {new Date(l.at).toLocaleTimeString("pt-BR")}</span></div><div className="whitespace-pre-line text-muted-foreground">{l.text}</div></div>)}</div>
+        </Card>
+      </div>
+    </div>
+  );
+}

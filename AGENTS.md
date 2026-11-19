@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+<!-- AGENT-MEMORY:BEGIN -->
+- App state is mock, in-memory (src/lib/store.tsx + mock-data.ts) behind one store API so it can later be swapped for the existing Supabase without touching pages.
+- Mock "AI" summary/tags live in src/lib/ai-mock.ts; replace with a server-side AI gateway call later, keeping the same analyze() shape.
+- Evolution webhook parsing is shared (src/lib/evolution.ts) between /api/public/evolution/webhook and the simulator so tests match production input.
+<!-- AGENT-MEMORY:END -->
