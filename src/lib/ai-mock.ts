@@ -7,7 +7,7 @@ export function pushBuffer(buffer: Msg[], msg: Msg): Msg[] {
 }
 
 /** "IA" mock: analisa o buffer e devolve resumo + tags. Trocar por chamada real ao gateway de IA depois. */
-export function analyze(c: Customer, tours: Tour[]): { summary: string; tags: string[]; interestTourId?: string } {
+export function analyze(c: Customer, tours: Tour[]): { summary: string; tags: string[]; interestTourId?: string | undefined } {
   const text = c.buffer.filter((m) => m.from === "cliente").map((m) => m.text.toLowerCase()).join(" ");
   const tour = tours.find((t) => t.keywords.some((k) => text.includes(k))) ?? tours.find((t) => t.id === c.interestTourId);
   const tags = new Set(c.tags.filter((t) => !t.startsWith("interesse:") && !["aguardando pagamento", "fechado", "negociando"].includes(t)));

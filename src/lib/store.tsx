@@ -5,7 +5,7 @@ import type { Customer, DispatchLog, EvolutionConfig, Flow, Msg, MsgFrom, Trigge
 
 const fill = (t: string, c: Customer) => {
   const tour = tours.find((x) => x.id === (c.pendingPayment?.tourId ?? c.interestTourId));
-  return t.replaceAll("{nome}", c.name.split(" ")[0]).replaceAll("{passeio}", tour?.name ?? "passeio")
+  return t.replaceAll("{nome}", c.name.split(" ")[0] ?? "").replaceAll("{passeio}", tour?.name ?? "passeio")
     .replaceAll("{valor}", String(c.pendingPayment?.value ?? tour?.price ?? ""));
 };
 
@@ -44,7 +44,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (s.type === "lembrar_pagamento" && cur.pendingPayment) text += `\n💳 ${cur.pendingPayment.method}: R$ ${cur.pendingPayment.value} · expira ${new Date(cur.pendingPayment.expiresAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
         if (s.type === "followup_passeio") { const t = tours.find((x) => x.id === cur.interestTourId); if (t) { text += `\n📍 ${t.location}\n${t.description}\n💰 De R$ ${t.price} por R$ ${Math.round(t.price * (1 - (s.config.discount ?? 0) / 100))}`; if (s.config.withPhotos) image = t.image; } }
         cur = { ...cur, buffer: pushBuffer(cur.buffer, msg("bot", text, image)), lastInteraction: Date.now() };
-        log({ lembrar_pagamento: "Lembrete de pagamento", followup_passeio: "Follow-up de passeio", mensagem: "Mensagem" }[s.type] ?? s.type, text);
+        log(({ lembrar_pagamento: "Lembrete de pagamento", followup_passeio: "Follow-up de passeio", mensagem: "Mensagem" } as Record<string, string>)[s.type] ?? s.type, text);
       }
     }
     if (newLogs.length) setLogs((l) => [...newLogs.reverse(), ...l]);
