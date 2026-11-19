@@ -75,7 +75,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     createPayment: (id, method, minutes) => {
       const c = customers.find((x) => x.id === id); if (!c) return;
-      const tour = tours.find((t) => t.id === c.interestTourId) ?? tours[0];
+      const tour = tours.find((t) => t.id === c.interestTourId) ?? tours[0]; if (!tour) return;
       let n: Customer = { ...c, pendingPayment: { value: tour.price, method, expiresAt: Date.now() + minutes * 60_000, tourId: tour.id }, tags: [...new Set([...c.tags, "aguardando pagamento"])] };
       n = { ...n, buffer: pushBuffer(n.buffer, msg("agente", `${method === "PIX" ? "PIX copia-e-cola" : "Link de pagamento"} gerado: R$ ${tour.price} — válido por ${minutes} min.`)) };
       update(id, () => n);
