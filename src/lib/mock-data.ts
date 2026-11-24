@@ -6,7 +6,8 @@ export const tours: Tour[] = [
   { id: "t3", name: "Catamarã Pôr do Sol", location: "Rio Potengi, RN", price: 150, image: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=600", description: "2h navegando no pôr do sol com open bar de sucos.", keywords: ["catamarã", "catamara", "pôr do sol", "por do sol", "barco"] },
   { id: "t4", name: "Pipa Day Trip", location: "Praia da Pipa, RN", price: 220, image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600", description: "Dia inteiro em Pipa com parada na Baía dos Golfinhos.", keywords: ["pipa", "golfinhos"] },
 ];
-const m = (from: "cliente" | "agente" | "bot", text: string, ago: number) => ({ id: crypto.randomUUID(), from, text, at: now - ago });
+let seq = 0;
+const m = (from: "cliente" | "agente" | "bot", text: string, ago: number) => ({ id: `seed-${++seq}`, from, text, at: now - ago });
 export const customers: Customer[] = [
   { id: "c1", name: "Mariana Costa", phone: "5584999112233", email: "mariana@email.com", city: "São Paulo, SP", createdAt: now - 30 * 24 * h, tags: ["interesse:Passeio de Buggy nas Dunas", "aguardando pagamento"], summary: "Quer o buggy com emoção para 2 adultos no dia 12. Aceitou o valor, aguardando o PIX.", interestTourId: "t1", lastInteraction: now - 3 * h, unread: 1,
     buffer: [m("cliente", "Oi! Quanto fica o buggy para 2 pessoas?", 5 * h), m("agente", "Olá Mariana! Fica R$ 560 para os dois, com emoção 🌵", 4.8 * h), m("cliente", "Perfeito, pode reservar dia 12. Me manda o PIX", 3.2 * h), m("bot", "PIX gerado: R$ 560,00 — válido por 2h.", 3 * h)],
