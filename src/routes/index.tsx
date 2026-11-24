@@ -18,12 +18,12 @@ function Dashboard() {
   ];
   return (
     <div>
-      <PageHeader title="Bom dia, equipe 🌴" subtitle="O que precisa de atenção hoje" />
-      <div className="grid gap-4 p-8 md:grid-cols-4">
-        {stats.map((s) => <Card key={s.l} className="p-5"><div className="text-sm text-muted-foreground">{s.l}</div><div className="mt-1 font-display text-3xl">{s.v}</div>{s.s && <div className="text-xs text-muted-foreground">{s.s}</div>}</Card>)}
+      <PageHeader title="Visão geral" subtitle="O que precisa de atenção hoje" />
+      <div className="grid gap-4 p-6 sm:grid-cols-2 lg:p-8 xl:grid-cols-4">
+        {stats.map((s) => <Card key={s.l} className="p-5"><div className="text-sm text-muted-foreground">{s.l}</div><div className="mt-1 font-display text-3xl font-bold tracking-tight">{s.v}</div>{s.s && <div className="text-xs text-muted-foreground">{s.s}</div>}</Card>)}
       </div>
       <div className="px-8 pb-8">
-        <h2 className="mb-3 font-display text-xl">Conversas recentes</h2>
+        <h2 className="mb-3 font-display text-lg font-bold">Conversas recentes</h2>
         <div className="space-y-2">
           {[...customers].sort((a, b) => b.lastInteraction - a.lastInteraction).map((c) => (
             <Link key={c.id} to="/atendimento" search={{ c: c.id }} className="flex items-center gap-4 rounded-xl border bg-card p-4 transition hover:border-primary">

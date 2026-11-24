@@ -27,9 +27,9 @@ function Atendimento() {
   const tour = tours.find((t) => t.id === active.interestTourId);
 
   return (
-    <div className="grid h-screen grid-cols-[280px_1fr_320px]">
+    <div className="grid h-screen grid-cols-[240px_1fr] xl:grid-cols-[280px_1fr_320px]">
       <div className="overflow-y-auto border-r">
-        <div className="border-b px-4 py-5 font-display text-xl">Conversas</div>
+        <div className="border-b px-4 py-5 font-display text-lg font-bold">Conversas</div>
         {list.map((c) => (
           <Link key={c.id} to="/atendimento" search={{ c: c.id }} className={`block border-b px-4 py-3 hover:bg-muted ${c.id === active.id ? "bg-muted" : ""}`}>
             <div className="flex justify-between text-sm"><span className="font-medium">{c.name}</span><span className="text-xs text-muted-foreground">{ago(c.lastInteraction)}</span></div>
@@ -53,7 +53,7 @@ function Atendimento() {
           <div className="text-center text-xs text-muted-foreground">Buffer enxuto: últimas {BUFFER_SIZE} mensagens</div>
           {active.buffer.map((m) => (
             <div key={m.id} className={`flex ${m.from === "cliente" ? "justify-start" : "justify-end"}`}>
-              <div className={`max-w-[70%] whitespace-pre-line rounded-2xl px-4 py-2 text-sm shadow-sm ${m.from === "cliente" ? "bg-card" : m.from === "bot" ? "bg-secondary" : "bg-primary text-primary-foreground"}`}>
+              <div className={`max-w-[70%] whitespace-pre-line rounded-lg px-4 py-2 text-sm shadow-sm ${m.from === "cliente" ? "bg-card" : m.from === "bot" ? "bg-secondary" : "bg-primary text-primary-foreground"}`}>
                 {m.image && <img src={m.image} alt="" className="mb-2 rounded-lg" />}
                 {m.text}
                 <div className="mt-1 flex items-center gap-1 text-[10px] opacity-60">{m.from === "bot" ? <Bot className="h-3 w-3" /> : m.from === "agente" ? <User className="h-3 w-3" /> : null}{m.from} · {ago(m.at)}</div>
@@ -68,7 +68,7 @@ function Atendimento() {
         </form>
       </div>
 
-      <aside className="space-y-6 overflow-y-auto border-l p-5">
+      <aside className="hidden space-y-6 xl:block overflow-y-auto border-l p-5">
         {tour && <div><div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Passeio de interesse</div>
           <img src={tour.image} alt={tour.name} className="h-32 w-full rounded-lg object-cover" />
           <div className="mt-2 font-medium">{tour.name}</div><div className="text-sm text-muted-foreground">{tour.location} · {brl(tour.price)}</div></div>}
