@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, MessagesSquare, Users, Workflow, PlugZap, FlaskConical, Compass } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, Users, Workflow, PlugZap, FlaskConical, Compass, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStore } from "@/lib/store";
 
@@ -16,34 +16,35 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { customers, evolution } = useStore();
   const unread = customers.reduce((s, c) => s + c.unread, 0);
   return (
-    <div className="flex min-h-screen bg-background font-sans">
-      <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-sidebar-border lg:w-60 bg-sidebar text-sidebar-foreground">
-        <div className="flex items-center gap-2 border-b border-sidebar-border px-3 py-5 lg:px-5">
-          <div className="grid h-9 w-9 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"><Compass className="h-5 w-5" /></div>
-          <div className="hidden lg:block"><div className="font-display text-base font-bold leading-none tracking-tight">Rota Atende</div><div className="mt-1 text-[11px] uppercase tracking-wider opacity-50">Central de atendimento</div></div>
+    <div className="flex min-h-screen bg-background font-sans text-foreground">
+      <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:w-60">
+        <div className="flex items-center gap-3 px-3 py-5 lg:px-4">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Compass className="h-5 w-5" /></div>
+          <div className="hidden min-w-0 lg:block"><div className="flex items-center gap-1.5 font-display text-sm font-bold">Rota Atende <span className="rounded bg-primary px-1.5 text-[10px] text-primary-foreground">Pro</span></div><div className="truncate text-xs text-muted-foreground">Central de atendimento</div></div>
         </div>
-        <nav className="flex-1 space-y-0.5 px-2 py-4 lg:px-3"><div className="mb-2 hidden px-3 text-[11px] font-semibold uppercase tracking-wider opacity-40 lg:block">Menu</div>
+        <div className="mx-4 mb-4 hidden items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground ring-1 ring-border lg:flex"><Search className="h-4 w-4" />Buscar<kbd className="ml-auto rounded bg-card px-1.5 text-xs ring-1 ring-border">/</kbd></div>
+        <nav className="flex-1 space-y-0.5 px-2 lg:px-3"><div className="mb-2 hidden px-3 text-xs font-medium text-muted-foreground lg:block">Menu</div>
           {nav.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
-              title={label} className="relative flex items-center justify-center gap-3 rounded-md px-3 py-2 text-sm opacity-70 lg:justify-start transition hover:bg-sidebar-accent hover:opacity-100"
-              activeProps={{ className: "!bg-sidebar-accent !opacity-100 font-medium before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-sidebar-primary" }}>
+            <Link key={to} to={to} activeOptions={{ exact: to === "/" }} title={label}
+              className="flex items-center justify-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/75 transition hover:bg-sidebar-accent/70 hover:text-sidebar-foreground lg:justify-start"
+              activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground font-semibold shadow-sm ring-1 ring-sidebar-border" }}>
               <Icon className="h-4 w-4 shrink-0" /><span className="hidden lg:inline">{label}</span>
-              {to === "/atendimento" && unread > 0 && <span className="ml-auto hidden rounded-full lg:inline bg-sidebar-primary px-2 text-xs text-sidebar-primary-foreground">{unread}</span>}
+              {to === "/atendimento" && unread > 0 && <span className="ml-auto hidden rounded-md bg-destructive px-1.5 text-xs font-semibold text-destructive-foreground lg:inline">{unread}</span>}
             </Link>
           ))}
         </nav>
-        <div className="m-3 hidden rounded-md border border-sidebar-border p-3 text-xs lg:block">
-          <div className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${evolution.status === "conectado" ? "bg-success" : "bg-warning"}`} />WhatsApp: {evolution.status.replace("_", " ")}</div>
-          <div className="mt-1 opacity-60">Dados de demonstração</div>
+        <div className="m-3 hidden rounded-xl bg-card p-3 text-xs shadow-sm ring-1 ring-border lg:block">
+          <div className="flex items-center gap-2 font-medium"><span className={`h-2 w-2 rounded-full ${evolution.status === "conectado" ? "bg-success" : "bg-warning"}`} />WhatsApp: {evolution.status.replace("_", " ")}</div>
+          <div className="mt-1 text-muted-foreground">Dados de demonstração</div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 flex-1 p-2 lg:p-3"><div className="min-h-full overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">{children}</div></main>
     </div>
   );
 }
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 border-b bg-card px-6 py-5 lg:px-8">
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b px-6 py-5 lg:px-8">
       <div><h1 className="font-display text-2xl font-bold tracking-tight text-foreground">{title}</h1>{subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}</div>
       {actions}
     </header>
