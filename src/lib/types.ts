@@ -9,8 +9,11 @@ export interface Customer {
   pendingPayment?: { value: number; method: "PIX" | "Link"; expiresAt: number; tourId: string } | undefined;
 }
 export type TriggerType = "tag_aplicada" | "sem_resposta" | "pagamento_pendente" | "mensagem_recebida";
-export type StepType = "aguardar" | "lembrar_pagamento" | "followup_passeio" | "mensagem" | "aplicar_tag" | "remover_tag";
+export type StepType = "aguardar" | "lembrar_pagamento" | "followup_passeio" | "mensagem" | "aplicar_tag" | "remover_tag" | "condicao";
 export interface Step { id: string; type: StepType; config: { minutes?: number | undefined; text?: string | undefined; tag?: string | undefined; discount?: number | undefined; withPhotos?: boolean | undefined } }
-export interface Flow { id: string; name: string; active: boolean; trigger: { type: TriggerType; value?: string | undefined; minutes?: number | undefined }; steps: Step[] }
+export interface FlowGraphNode { id: string; position: { x: number; y: number } }
+export interface FlowGraphEdge { id: string; source: string; target: string; sourceHandle?: string | undefined }
+export interface FlowGraph { nodes: FlowGraphNode[]; edges: FlowGraphEdge[] }
+export interface Flow { id: string; name: string; active: boolean; trigger: { type: TriggerType; value?: string | undefined; minutes?: number | undefined }; steps: Step[]; graph?: FlowGraph | undefined }
 export interface DispatchLog { id: string; customerId: string; flowId: string; flowName: string; action: string; text: string; at: number; status: "enviado" | "falhou" | "simulado" }
 export interface EvolutionConfig { url: string; apiKey: string; instance: string; status: "desconectado" | "aguardando_qr" | "conectado"; webhookUrl: string }
