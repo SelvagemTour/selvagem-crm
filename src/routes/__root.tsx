@@ -84,10 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Rota Atende — Atendimento para turismo" },
+      { title: "Selvagem CRM — Atendimento para turismo" },
       { name: "description", content: "Atendimento com IA, CRM e automações de WhatsApp para agências de passeios." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Rota Atende" },
+      { property: "og:title", content: "Selvagem CRM" },
       { property: "og:description", content: "Atendimento com IA, CRM e automações de WhatsApp para agências de passeios." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -157,7 +157,7 @@ function Canvas({ flow, onChange }: { flow: Flow; onChange: (patch: Partial<Flow
 
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
-    const type = event.dataTransfer.getData("application/rota-atende") as StepType;
+    const type = event.dataTransfer.getData("application/selvagem-crm") as StepType;
     if (!palette.includes(type)) return;
     addBlock(type, screenToFlowPosition({ x: event.clientX, y: event.clientY }));
   };
@@ -211,7 +211,7 @@ function Canvas({ flow, onChange }: { flow: Flow; onChange: (patch: Partial<Flow
           <div className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold"><Plus className="h-3.5 w-3.5" />Blocos</div>
           <div className="space-y-1">
             {palette.map((type) => { const info = blockInfo[type]; return (
-              <button key={type} draggable onDragStart={(event) => { event.dataTransfer.setData("application/rota-atende", type); event.dataTransfer.effectAllowed = "copy"; }} onClick={() => addBlock(type)} className="flex w-full cursor-grab items-center gap-2 rounded-lg border border-transparent px-2 py-2 text-left text-xs font-medium hover:border-border hover:bg-muted active:cursor-grabbing" title="Arraste para a área ou clique para adicionar">
+              <button key={type} draggable onDragStart={(event) => { event.dataTransfer.setData("application/selvagem-crm", type); event.dataTransfer.effectAllowed = "copy"; }} onClick={() => addBlock(type)} className="flex w-full cursor-grab items-center gap-2 rounded-lg border border-transparent px-2 py-2 text-left text-xs font-medium hover:border-border hover:bg-muted active:cursor-grabbing" title="Arraste para a área ou clique para adicionar">
                 <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${info.tone}`}><info.icon className="h-3.5 w-3.5" /></span><span className="leading-tight">{info.label}</span>
               </button>
             ); })}

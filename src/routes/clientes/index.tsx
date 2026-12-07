@@ -5,7 +5,7 @@ import { ago, brl, useStore } from "@/lib/store";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/clientes/")({
-  head: () => ({ meta: [{ title: "Clientes — Rota Atende" }, { name: "description", content: "CRM de turismo com todos os leads que falaram pelo WhatsApp." }, { property: "og:title", content: "Clientes — Rota Atende" }, { property: "og:description", content: "CRM de turismo com leads do WhatsApp." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Clientes — Selvagem CRM" }, { name: "description", content: "CRM de turismo com todos os leads que falaram pelo WhatsApp." }, { property: "og:title", content: "Clientes — Selvagem CRM" }, { property: "og:description", content: "CRM de turismo com leads do WhatsApp." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Clientes,
 });
 function Clientes() {

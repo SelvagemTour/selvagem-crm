@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 
 export const Route = createFileRoute("/evolution")({
-  head: () => ({ meta: [{ title: "Evolution API — Rota Atende" }, { name: "description", content: "Configure a conexão do WhatsApp via Evolution API, QR Code e webhook." }, { property: "og:title", content: "Evolution API — Rota Atende" }, { property: "og:description", content: "Conexão do WhatsApp via Evolution API." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Evolution API — Selvagem CRM" }, { name: "description", content: "Configure a conexão do WhatsApp via Evolution API, QR Code e webhook." }, { property: "og:title", content: "Evolution API — Selvagem CRM" }, { property: "og:description", content: "Conexão do WhatsApp via Evolution API." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Evo,
 });
 function FakeQr() {

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/atendimento")({
   validateSearch: z.object({ c: z.string().optional() }),
-  head: () => ({ meta: [{ title: "Atendimento — Rota Atende" }, { name: "description", content: "Chat com resumo de IA e tags de intenção de cada cliente." }, { property: "og:title", content: "Atendimento — Rota Atende" }, { property: "og:description", content: "Chat com resumo de IA e tags de intenção." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Atendimento — Selvagem CRM" }, { name: "description", content: "Chat com resumo de IA e tags de intenção de cada cliente." }, { property: "og:title", content: "Atendimento — Selvagem CRM" }, { property: "og:description", content: "Chat com resumo de IA e tags de intenção." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Atendimento,
 });
 

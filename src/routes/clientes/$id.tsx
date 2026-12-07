@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/clientes/$id")({
-  head: () => ({ meta: [{ title: "Perfil do cliente — Rota Atende" }, { name: "description", content: "Contato, histórico de passeios e disparos automáticos do cliente." }, { property: "og:title", content: "Perfil do cliente — Rota Atende" }, { property: "og:description", content: "Histórico de passeios e disparos do cliente." }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Perfil do cliente — Selvagem CRM" }, { name: "description", content: "Contato, histórico de passeios e disparos automáticos do cliente." }, { property: "og:title", content: "Perfil do cliente — Selvagem CRM" }, { property: "og:description", content: "Histórico de passeios e disparos do cliente." }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
   component: Perfil,
 });
 function Perfil() {

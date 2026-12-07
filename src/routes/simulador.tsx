@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 
 export const Route = createFileRoute("/simulador")({
-  head: () => ({ meta: [{ title: "Simulador — Rota Atende" }, { name: "description", content: "Teste o recebimento de mensagens e os disparos automáticos com dados de exemplo." }, { property: "og:title", content: "Simulador — Rota Atende" }, { property: "og:description", content: "Playground de mensagens e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Simulador — Selvagem CRM" }, { name: "description", content: "Teste o recebimento de mensagens e os disparos automáticos com dados de exemplo." }, { property: "og:title", content: "Simulador — Selvagem CRM" }, { property: "og:description", content: "Playground de mensagens e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Sim,
 });
 const presets = ["Oi! Quanto custa o passeio de buggy para 2 pessoas?", "Quero fechar o mergulho em Maracajaú, me manda o pix", "Paguei! Segue o comprovante", "Tem catamarã no pôr do sol amanhã?"];

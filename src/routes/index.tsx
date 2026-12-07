@@ -5,7 +5,7 @@ import { ago, brl, useStore } from "@/lib/store";
 import type { Customer } from "@/lib/types";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Painel — Rota Atende" }, { name: "description", content: "Visão geral de leads, pagamentos pendentes e automações da sua agência." }, { property: "og:title", content: "Painel — Rota Atende" }, { property: "og:description", content: "Visão geral de leads, pagamentos pendentes e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Painel — Selvagem CRM" }, { name: "description", content: "Visão geral de leads, pagamentos pendentes e automações da sua agência." }, { property: "og:title", content: "Painel — Selvagem CRM" }, { property: "og:description", content: "Visão geral de leads, pagamentos pendentes e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Dashboard,
 });
 
