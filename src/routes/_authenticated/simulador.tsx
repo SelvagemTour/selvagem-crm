@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 
-export const Route = createFileRoute("/simulador")({
+export const Route = createFileRoute("/_authenticated/simulador")({
   head: () => ({ meta: [{ title: "Simulador — Selvagem CRM" }, { name: "description", content: "Teste o recebimento de mensagens e os disparos automáticos com dados de exemplo." }, { property: "og:title", content: "Simulador — Selvagem CRM" }, { property: "og:description", content: "Playground de mensagens e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Sim,
 });

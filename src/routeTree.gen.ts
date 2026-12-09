@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AtendimentoRouteImport } from './routes/atendimento'
-import { Route as EvolutionRouteImport } from './routes/evolution'
-import { Route as FluxosRouteImport } from './routes/fluxos'
-import { Route as SimuladorRouteImport } from './routes/simulador'
-import { Route as ClientesIndexRouteImport } from './routes/clientes/index'
-import { Route as ClientesIdRouteImport } from './routes/clientes/$id'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAtendimentoRouteImport } from './routes/_authenticated/atendimento'
+import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
+import { Route as AuthenticatedEvolutionRouteImport } from './routes/_authenticated/evolution'
+import { Route as AuthenticatedFluxosRouteImport } from './routes/_authenticated/fluxos'
+import { Route as AuthenticatedFunilRouteImport } from './routes/_authenticated/funil'
+import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AuthenticatedSimuladorRouteImport } from './routes/_authenticated/simulador'
+import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes/index'
+import { Route as AuthenticatedClientesIdRouteImport } from './routes/_authenticated/clientes/$id'
 import { Route as ApiPublicEvolutionWebhookRouteImport } from './routes/api/public/evolution/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,35 +29,67 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AtendimentoRoute = AtendimentoRouteImport.update({
-  id: '/atendimento',
-  path: '/atendimento',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EvolutionRoute = EvolutionRouteImport.update({
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAtendimentoRoute =
+  AuthenticatedAtendimentoRouteImport.update({
+    id: '/atendimento',
+    path: '/atendimento',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedConfiguracoesRoute =
+  AuthenticatedConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEvolutionRoute = AuthenticatedEvolutionRouteImport.update({
   id: '/evolution',
   path: '/evolution',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const FluxosRoute = FluxosRouteImport.update({
+const AuthenticatedFluxosRoute = AuthenticatedFluxosRouteImport.update({
   id: '/fluxos',
   path: '/fluxos',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const SimuladorRoute = SimuladorRouteImport.update({
+const AuthenticatedFunilRoute = AuthenticatedFunilRouteImport.update({
+  id: '/funil',
+  path: '/funil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSimuladorRoute = AuthenticatedSimuladorRouteImport.update({
   id: '/simulador',
   path: '/simulador',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ClientesIndexRoute = ClientesIndexRouteImport.update({
-  id: '/clientes/',
-  path: '/clientes/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClientesIdRoute = ClientesIdRouteImport.update({
+const AuthenticatedClientesIndexRoute =
+  AuthenticatedClientesIndexRouteImport.update({
+    id: '/clientes/',
+    path: '/clientes/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClientesIdRoute = AuthenticatedClientesIdRouteImport.update({
   id: '/clientes/$id',
   path: '/clientes/$id',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiPublicEvolutionWebhookRoute =
   ApiPublicEvolutionWebhookRouteImport.update({
@@ -62,42 +100,63 @@ const ApiPublicEvolutionWebhookRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/atendimento': typeof AtendimentoRoute
-  '/evolution': typeof EvolutionRoute
-  '/fluxos': typeof FluxosRoute
-  '/simulador': typeof SimuladorRoute
-  '/clientes/$id': typeof ClientesIdRoute
-  '/clientes/': typeof ClientesIndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/atendimento': typeof AuthenticatedAtendimentoRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/evolution': typeof AuthenticatedEvolutionRoute
+  '/fluxos': typeof AuthenticatedFluxosRoute
+  '/funil': typeof AuthenticatedFunilRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/simulador': typeof AuthenticatedSimuladorRoute
+  '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clientes/': typeof AuthenticatedClientesIndexRoute
   '/api/public/evolution/webhook': typeof ApiPublicEvolutionWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/atendimento': typeof AtendimentoRoute
-  '/evolution': typeof EvolutionRoute
-  '/fluxos': typeof FluxosRoute
-  '/simulador': typeof SimuladorRoute
-  '/clientes/$id': typeof ClientesIdRoute
-  '/clientes': typeof ClientesIndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/atendimento': typeof AuthenticatedAtendimentoRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/evolution': typeof AuthenticatedEvolutionRoute
+  '/fluxos': typeof AuthenticatedFluxosRoute
+  '/funil': typeof AuthenticatedFunilRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/simulador': typeof AuthenticatedSimuladorRoute
+  '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clientes': typeof AuthenticatedClientesIndexRoute
   '/api/public/evolution/webhook': typeof ApiPublicEvolutionWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/atendimento': typeof AtendimentoRoute
-  '/evolution': typeof EvolutionRoute
-  '/fluxos': typeof FluxosRoute
-  '/simulador': typeof SimuladorRoute
-  '/clientes/$id': typeof ClientesIdRoute
-  '/clientes/': typeof ClientesIndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/atendimento': typeof AuthenticatedAtendimentoRoute
+  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/evolution': typeof AuthenticatedEvolutionRoute
+  '/_authenticated/fluxos': typeof AuthenticatedFluxosRoute
+  '/_authenticated/funil': typeof AuthenticatedFunilRoute
+  '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/_authenticated/simulador': typeof AuthenticatedSimuladorRoute
+  '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
   '/api/public/evolution/webhook': typeof ApiPublicEvolutionWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
+    | '/reset-password'
     | '/atendimento'
+    | '/configuracoes'
     | '/evolution'
     | '/fluxos'
+    | '/funil'
+    | '/painel'
     | '/simulador'
     | '/clientes/$id'
     | '/clientes/'
@@ -105,9 +164,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
+    | '/reset-password'
     | '/atendimento'
+    | '/configuracoes'
     | '/evolution'
     | '/fluxos'
+    | '/funil'
+    | '/painel'
     | '/simulador'
     | '/clientes/$id'
     | '/clientes'
@@ -115,23 +179,26 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/atendimento'
-    | '/evolution'
-    | '/fluxos'
-    | '/simulador'
-    | '/clientes/$id'
-    | '/clientes/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/atendimento'
+    | '/_authenticated/configuracoes'
+    | '/_authenticated/evolution'
+    | '/_authenticated/fluxos'
+    | '/_authenticated/funil'
+    | '/_authenticated/painel'
+    | '/_authenticated/simulador'
+    | '/_authenticated/clientes/$id'
+    | '/_authenticated/clientes/'
     | '/api/public/evolution/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AtendimentoRoute: typeof AtendimentoRoute
-  EvolutionRoute: typeof EvolutionRoute
-  FluxosRoute: typeof FluxosRoute
-  SimuladorRoute: typeof SimuladorRoute
-  ClientesIdRoute: typeof ClientesIdRoute
-  ClientesIndexRoute: typeof ClientesIndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicEvolutionWebhookRoute: typeof ApiPublicEvolutionWebhookRoute
 }
 
@@ -144,47 +211,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/atendimento': {
-      id: '/atendimento'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/atendimento': {
+      id: '/_authenticated/atendimento'
       path: '/atendimento'
       fullPath: '/atendimento'
-      preLoaderRoute: typeof AtendimentoRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedAtendimentoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/evolution': {
-      id: '/evolution'
+    '/_authenticated/configuracoes': {
+      id: '/_authenticated/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/evolution': {
+      id: '/_authenticated/evolution'
       path: '/evolution'
       fullPath: '/evolution'
-      preLoaderRoute: typeof EvolutionRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedEvolutionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/fluxos': {
-      id: '/fluxos'
+    '/_authenticated/fluxos': {
+      id: '/_authenticated/fluxos'
       path: '/fluxos'
       fullPath: '/fluxos'
-      preLoaderRoute: typeof FluxosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedFluxosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/simulador': {
-      id: '/simulador'
+    '/_authenticated/funil': {
+      id: '/_authenticated/funil'
+      path: '/funil'
+      fullPath: '/funil'
+      preLoaderRoute: typeof AuthenticatedFunilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/painel': {
+      id: '/_authenticated/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof AuthenticatedPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/simulador': {
+      id: '/_authenticated/simulador'
       path: '/simulador'
       fullPath: '/simulador'
-      preLoaderRoute: typeof SimuladorRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSimuladorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/clientes/': {
-      id: '/clientes/'
+    '/_authenticated/clientes/': {
+      id: '/_authenticated/clientes/'
       path: '/clientes'
       fullPath: '/clientes/'
-      preLoaderRoute: typeof ClientesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedClientesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/clientes/$id': {
-      id: '/clientes/$id'
+    '/_authenticated/clientes/$id': {
+      id: '/_authenticated/clientes/$id'
       path: '/clientes/$id'
       fullPath: '/clientes/$id'
-      preLoaderRoute: typeof ClientesIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedClientesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/evolution/webhook': {
       id: '/api/public/evolution/webhook'
@@ -196,14 +305,38 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAtendimentoRoute: typeof AuthenticatedAtendimentoRoute
+  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedEvolutionRoute: typeof AuthenticatedEvolutionRoute
+  AuthenticatedFluxosRoute: typeof AuthenticatedFluxosRoute
+  AuthenticatedFunilRoute: typeof AuthenticatedFunilRoute
+  AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedSimuladorRoute: typeof AuthenticatedSimuladorRoute
+  AuthenticatedClientesIdRoute: typeof AuthenticatedClientesIdRoute
+  AuthenticatedClientesIndexRoute: typeof AuthenticatedClientesIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAtendimentoRoute: AuthenticatedAtendimentoRoute,
+  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedEvolutionRoute: AuthenticatedEvolutionRoute,
+  AuthenticatedFluxosRoute: AuthenticatedFluxosRoute,
+  AuthenticatedFunilRoute: AuthenticatedFunilRoute,
+  AuthenticatedPainelRoute: AuthenticatedPainelRoute,
+  AuthenticatedSimuladorRoute: AuthenticatedSimuladorRoute,
+  AuthenticatedClientesIdRoute: AuthenticatedClientesIdRoute,
+  AuthenticatedClientesIndexRoute: AuthenticatedClientesIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AtendimentoRoute: AtendimentoRoute,
-  EvolutionRoute: EvolutionRoute,
-  FluxosRoute: FluxosRoute,
-  SimuladorRoute: SimuladorRoute,
-  ClientesIdRoute: ClientesIdRoute,
-  ClientesIndexRoute: ClientesIndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicEvolutionWebhookRoute: ApiPublicEvolutionWebhookRoute,
 }
 export const routeTree = rootRouteImport

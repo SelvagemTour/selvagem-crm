@@ -4,7 +4,7 @@ import { PageHeader, TagBadge } from "@/components/app/AppShell";
 import { ago, brl, useStore } from "@/lib/store";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/clientes/")({
+export const Route = createFileRoute("/_authenticated/clientes/")({
   head: () => ({ meta: [{ title: "Clientes — Selvagem CRM" }, { name: "description", content: "CRM de turismo com todos os leads que falaram pelo WhatsApp." }, { property: "og:title", content: "Clientes — Selvagem CRM" }, { property: "og:description", content: "CRM de turismo com leads do WhatsApp." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Clientes,
 });

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
-export const Route = createFileRoute("/fluxos")({
+export const Route = createFileRoute("/_authenticated/fluxos")({
   head: () => ({ meta: [{ title: "Automações — Selvagem CRM" }, { name: "description", content: "Construtor visual de automações de WhatsApp com blocos arrastáveis e condições." }, { property: "og:title", content: "Automações — Selvagem CRM" }, { property: "og:description", content: "Construtor visual de réguas de WhatsApp." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Fluxos,
 });
