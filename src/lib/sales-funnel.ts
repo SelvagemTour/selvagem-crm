@@ -17,7 +17,7 @@ export function getSalesStage(customer: Customer): SalesStage {
 }
 
 export function tagsForSalesStage(tags: string[], stage: SalesStage): string[] {
-  const next = tags.filter((tag) => tag !== "fechado" && tag !== "aguardando pagamento" && (stage === "interessado" || !tag.startsWith("interesse:")));
+  const next = tags.filter((tag) => tag !== "fechado" && tag !== "aguardando pagamento" && (stage !== "novo" || !tag.startsWith("interesse:")));
   if (stage === "interessado" && !next.some((tag) => tag.startsWith("interesse:"))) next.push("interesse:A definir");
   if (stage === "fechado") next.push("fechado");
   if (stage === "pagamento") next.push("aguardando pagamento");
