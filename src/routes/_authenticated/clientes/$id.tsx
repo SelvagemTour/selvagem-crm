@@ -1,3 +1,4 @@
+import { crmQueryOptions } from "@/lib/crm.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Phone, Mail, MapPin, Sparkles } from "lucide-react";
 import { PageHeader, TagBadge } from "@/components/app/AppShell";
@@ -6,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/clientes/$id")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(crmQueryOptions),
   head: () => ({ meta: [{ title: "Perfil do cliente — Selvagem CRM" }, { name: "description", content: "Contato, histórico de passeios e disparos automáticos do cliente." }, { property: "og:title", content: "Perfil do cliente — Selvagem CRM" }, { property: "og:description", content: "Histórico de passeios e disparos do cliente." }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
   component: Perfil,
 });

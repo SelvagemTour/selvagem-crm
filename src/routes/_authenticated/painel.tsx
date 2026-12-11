@@ -1,3 +1,4 @@
+import { crmQueryOptions } from "@/lib/crm.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Users, Wallet, CheckCircle2, Workflow, ChevronRight, Sparkles, MessageCircle, MapPin, Clock } from "lucide-react";
 import { PageHeader, TagBadge } from "@/components/app/AppShell";
@@ -5,6 +6,7 @@ import { ago, brl, useStore } from "@/lib/store";
 import type { Customer } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/painel")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(crmQueryOptions),
   head: () => ({ meta: [{ title: "Painel — Selvagem CRM" }, { name: "description", content: "Visão geral de leads, pagamentos pendentes e automações da sua agência." }, { property: "og:title", content: "Painel — Selvagem CRM" }, { property: "og:description", content: "Visão geral de leads, pagamentos pendentes e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Dashboard,
 });

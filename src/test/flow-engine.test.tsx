@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { StoreProvider, useStore } from "@/lib/store";
+import { StoreProvider, useStore } from "./fixtures/mock-store";
 import type { Flow } from "@/lib/types";
 
 const flow: Flow = {

@@ -1,3 +1,4 @@
+import { crmQueryOptions } from "@/lib/crm.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ import { getTeamDirectory, inviteTeamMember, teamQueryOptions, type TeamRole } f
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   loader: ({ context }) => context.queryClient.ensureQueryData(teamQueryOptions),
+  loader: ({ context }) => context.queryClient.ensureQueryData(crmQueryOptions),
   head: () => ({
     meta: [
       { title: "Configurações da equipe — Selvagem CRM" },

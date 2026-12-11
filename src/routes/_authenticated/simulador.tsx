@@ -1,9 +1,10 @@
+import { crmQueryOptions } from "@/lib/crm.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Play, Send } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, TagBadge } from "@/components/app/AppShell";
-import { useStore } from "@/lib/store";
+import { StoreProvider, useStore } from "@/lib/simulation-store";
 import { parseIncoming, samplePayload } from "@/lib/evolution";
 import type { TriggerType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -12,15 +13,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 
 export const Route = createFileRoute("/_authenticated/simulador")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(crmQueryOptions),
   head: () => ({ meta: [{ title: "Simulador — Selvagem CRM" }, { name: "description", content: "Teste o recebimento de mensagens e os disparos automáticos com dados de exemplo." }, { property: "og:title", content: "Simulador — Selvagem CRM" }, { property: "og:description", content: "Playground de mensagens e automações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  component: Sim,
+  component: () => <StoreProvider><Sim /></StoreProvider>,
 });
 const presets = ["Oi! Quanto custa o passeio de buggy para 2 pessoas?", "Quero fechar o mergulho em Maracajaú, me manda o pix", "Paguei! Segue o comprovante", "Tem catamarã no pôr do sol amanhã?"];
 
 function Sim() {
   const { receiveMessage, triggerEvent, customers, logs } = useStore();
-  const [phone, setPhone] = useState("5584991234567"); const [name, setName] = useState("Carlos Mendes");
-  const [text, setText] = useState<string>(presets[0] ?? "");
+  const [phone, setPhone] = useState(""); const [name, setName] = useState("");
+  const [text, setText] = useState<string>("");
   const [payload, setPayload] = useState(""); const [lastId, setLastId] = useState<string>();
   const [target, setTarget] = useState<string>(customers[0]?.id ?? "");
   const last = customers.find((c) => c.id === lastId);

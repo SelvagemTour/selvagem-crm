@@ -30,7 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 <!-- AGENT-MEMORY:BEGIN -->
-- App state is mock, in-memory (src/lib/store.tsx + mock-data.ts) behind one store API so it can later be swapped for the existing Supabase without touching pages.
-- Mock "AI" summary/tags live in src/lib/ai-mock.ts; replace with a server-side AI gateway call later, keeping the same analyze() shape.
+- CRM pages share a TanStack Query cache backed by authenticated server functions and active-team RLS; never seed runtime data, because the live workspace must start empty.
+- Evolution credentials and webhook tokens are encrypted server-side; only administrators configure them, while active members may send messages, so private keys never return to browsers.
+- Webhook ingestion uses an atomic database function with receipts and an eight-message buffer to prevent duplicates and lost updates.
+- Keep simulator state isolated from live CRM data; mock fixtures belong only under src/test/fixtures.
+- The live conversation context is the last inbound text, not AI analysis; keyword analysis remains simulator-only until a verified AI integration replaces it.
 - Evolution webhook parsing is shared (src/lib/evolution.ts) between /api/public/evolution/webhook and the simulator so tests match production input.
 <!-- AGENT-MEMORY:END -->

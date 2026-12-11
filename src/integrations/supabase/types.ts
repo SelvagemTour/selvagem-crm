@@ -14,6 +14,156 @@ export type Database = {
   }
   public: {
     Tables: {
+      crm_customers: {
+        Row: {
+          data: NonNullable<Json>
+          id: string
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          id?: string
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          id?: string
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_dispatch_logs: {
+        Row: {
+          created_at: string
+          customer_id: string
+          data: NonNullable<Json>
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id: string
+          data: NonNullable<Json>
+          id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          data?: NonNullable<Json>
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_dispatch_logs_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "crm_customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_evolution_secrets: {
+        Row: {
+          encrypted_key: string
+          encrypted_webhook_token: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          encrypted_key: string
+          encrypted_webhook_token: string
+          id?: string
+        }
+        Update: {
+          encrypted_key?: string
+          encrypted_webhook_token?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      crm_evolution_settings: {
+        Row: {
+          id: string
+          instance: string
+          server_url: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          instance: string
+          server_url: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          instance?: string
+          server_url?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_flows: {
+        Row: {
+          data: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_tours: {
+        Row: {
+          data: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_webhook_receipts: {
+        Row: {
+          id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          received_at?: string
+        }
+        Update: {
+          id?: string
+          received_at?: string
+        }
+        Relationships: []
+      }
       team_invitations: {
         Row: {
           accepted_at: string | null
@@ -97,6 +247,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      crm_append_message: {
+        Args: {
+          _message: Json
+          _name: string
+          _phone: string
+          _receipt_id?: string
+        }
+        Returns: Json
+      }
+      crm_is_active_member: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      crm_patch_customer: { Args: { _id: string; _patch: Json }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

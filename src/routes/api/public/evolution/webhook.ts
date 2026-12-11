@@ -1,18 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { evolutionUpsertSchema, parseIncoming } from "@/lib/evolution";
-
-// Receptor do webhook da Evolution API. Por enquanto só valida e interpreta o evento;
-// ao conectar o banco, salvar a mensagem e acionar os fluxos aqui.
-export const Route = createFileRoute("/api/public/evolution/webhook")({
-  server: {
-    handlers: {
-      POST: async ({ request }) => {
-        const body = await request.json().catch(() => null);
-        const parsed = evolutionUpsertSchema.safeParse(body);
-        if (!parsed.success) return Response.json({ ok: false, error: "payload inválido" }, { status: 400 });
-        const msg = parseIncoming(parsed.data);
-        return Response.json({ ok: true, received: msg ? { phone: msg.phone.replace(/\d(?=\d{4})/g, "*") } : null });
-      },
-    },
-  },
-});
+import { createFileRoute } from '@tanstack/react-router';
+import { evolutionUpsertSchema, parseIncoming } from '@/lib/evolution';
+import { tokensMatch } from '@/lib/crm-schemas';
+export const Route=createFileRoute('/api/public/evolution/webhook')({server:{handlers:{POST:async({request})=>{
+ const secret=process.env['CRM_ENCRYPTION_KEY'];if(!secret)return Response.json({ok:false},{status:503});
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const {data:config}=await supabaseAdmin.from('crm_evolution_secrets').select('encrypted_webhook_token').eq('id','primary').maybeSingle();
+ if(!config)return Response.json({ok:false},{status:503});
+ const {decrypt}=await import('@/lib/evolution.server');
+ const token=new URL(request.url).searchParams.get('token')??request.headers.get('x-webhook-token')??'';
+ if(!tokensMatch(await decrypt(config.encrypted_webhook_token,secret),token))return Response.json({ok:false},{status:401});
+ if(Number(request.headers.get('content-length')??0)>100000)return Response.json({ok:false},{status:413});
+ const raw=await request.text();if(raw.length>100000)return Response.json({ok:false},{status:413});
+ let body:any;try{body=JSON.parse(raw);}catch{return Response.json({ok:false},{status:400});}
+ const {data:settings}=await supabaseAdmin.from('crm_evolution_settings').select('instance').eq('id','primary').single();
+ if(!settings||body?.instance!==settings.instance)return Response.json({ok:false},{status:400});
+ if(/^connection[._]update$/i.test(body?.event??'')){
+  const state=body?.data?.state;
+  if(!['open','close','connecting'].includes(state))return Response.json({ok:false},{status:400});
+  const {error}=await supabaseAdmin.from('crm_evolution_settings').update({status:state==='open'?'conectado':state==='connecting'?'aguardando_qr':'desconectado',updated_at:new Date().toISOString()}).eq('id','primary');
+  return Response.json({ok:!error},{status:error?500:200});
+ }
+ const parsed=evolutionUpsertSchema.safeParse(body);if(!parsed.success)return Response.json({ok:false},{status:400});
+ const message=parseIncoming(parsed.data);if(!message)return Response.json({ok:true,ignored:true});
+ const messageId=parsed.data.data.key.id;if(!messageId)return Response.json({ok:false},{status:400});
+ const receiptId=settings.instance+':'+messageId;
+ const {data,error}=await supabaseAdmin.rpc('crm_append_message',{_phone:message.phone,_name:message.name??message.phone,_message:{id:receiptId,from:'cliente',text:message.text,at:Date.now()},_receipt_id:receiptId});
+ if(error)return Response.json({ok:false},{status:500});
+ return Response.json({ok:true,duplicate:data===null});
+}}}});

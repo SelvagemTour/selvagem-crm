@@ -1,4 +1,4 @@
-import type { Customer, Flow, Tour } from "./types";
+import type { Customer, Flow, Tour } from "@/lib/types";
 const h = 3600_000, now = Date.now();
 export const tours: Tour[] = [
   { id: "t1", name: "Passeio de Buggy nas Dunas", location: "Genipabu, RN", price: 280, image: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600", description: "Buggy com ou sem emoção, lagoas e dromedários. Saída 8h, retorno 14h.", keywords: ["buggy", "dunas", "genipabu"] },

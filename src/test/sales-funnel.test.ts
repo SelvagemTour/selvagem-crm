@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { customerStageValue, getSalesStage, tagsForSalesStage } from "@/lib/sales-funnel";
-import { customers } from "@/lib/mock-data";
+import { customers } from "./fixtures/mock-data";
 
 describe("funil de vendas", () => {
   it("mantém Mariana em aguardando pagamento mesmo com tag de interesse", () => {

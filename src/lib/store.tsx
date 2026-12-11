@@ -1,112 +1,41 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { customers as seedC, flows as seedF, tours } from "./mock-data";
-import { analyze, pushBuffer } from "./ai-mock";
-import { firstStepId, nextStepId } from "./flow-graph";
-import type { Customer, DispatchLog, EvolutionConfig, Flow, Msg, MsgFrom, TriggerType } from "./types";
-
-const fill = (t: string, c: Customer) => {
-  const tour = tours.find((x) => x.id === (c.pendingPayment?.tourId ?? c.interestTourId));
-  return t.replaceAll("{nome}", c.name.split(" ")[0] ?? "").replaceAll("{passeio}", tour?.name ?? "passeio")
-    .replaceAll("{valor}", String(c.pendingPayment?.value ?? tour?.price ?? ""));
-};
-
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { toast } from 'sonner';
+import { crmQueryOptions, patchCustomer, saveCrmFlow, deleteCrmFlow, sendCrmMessage, createConversation } from './crm.functions';
+import type { Customer, DispatchLog, EvolutionConfig, Flow, MsgFrom, Tour, TriggerType } from './types';
 interface Store {
-  tours: typeof tours; customers: Customer[]; flows: Flow[]; logs: DispatchLog[]; evolution: EvolutionConfig;
-  receiveMessage: (phone: string, text: string, name?: string) => Customer;
-  sendMessage: (customerId: string, text: string, from?: MsgFrom) => void;
-  setTags: (customerId: string, tags: string[]) => void;
-  createPayment: (customerId: string, method: "PIX" | "Link", minutes: number) => void;
-  triggerEvent: (customerId: string, type: TriggerType, value?: string) => number;
-  saveFlow: (f: Flow) => void; deleteFlow: (id: string) => void;
-  setEvolution: (e: Partial<EvolutionConfig>) => void; markRead: (id: string) => void;
+ tours:Tour[];customers:Customer[];flows:Flow[];logs:DispatchLog[];evolution:EvolutionConfig;
+ receiveMessage:(phone:string,text:string,name?:string)=>Customer;
+ createConversation:(phone:string,name:string)=>Promise<Customer>;
+ sendMessage:(id:string,text:string,from?:MsgFrom)=>Promise<void>;
+ setTags:(id:string,tags:string[])=>void;markRead:(id:string)=>void;
+ createPayment:(id:string,method:'PIX'|'Link',minutes:number)=>void;
+ triggerEvent:(id:string,type:TriggerType,value?:string)=>number;
+ saveFlow:(flow:Flow)=>void;deleteFlow:(id:string)=>void;
+ setEvolution:(config:Partial<EvolutionConfig>)=>void;
 }
-const Ctx = createContext<Store | null>(null);
-
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [customers, setCustomers] = useState<Customer[]>(seedC);
-  const [flows, setFlows] = useState<Flow[]>(seedF);
-  const [logs, setLogs] = useState<DispatchLog[]>([]);
-  const [evolution, setEvo] = useState<EvolutionConfig>({ url: "https://evolution.minhaagencia.com.br", apiKey: "", instance: "agencia-principal", status: "desconectado", webhookUrl: "/api/public/evolution/webhook" });
-
-  const update = (id: string, fn: (c: Customer) => Customer) => setCustomers((cs) => cs.map((c) => (c.id === id ? fn(c) : c)));
-  const msg = (from: MsgFrom, text: string, image?: string): Msg => ({ id: crypto.randomUUID(), from, text, at: Date.now(), image });
-
-  // Motor de fluxos (simulado: "aguardar" é registrado no log em vez de esperar de verdade)
-  const runFlows = useCallback((c: Customer, type: TriggerType, value: string | undefined, flowList: Flow[]) => {
-    const matched = flowList.filter((f) => f.active && f.trigger.type === type && (!f.trigger.value || f.trigger.value === value));
-    let cur = c; const newLogs: DispatchLog[] = [];
-    for (const f of matched) {
-      let stepId = firstStepId(f); const visited = new Set<string>();
-      while (stepId && !visited.has(stepId)) {
-        visited.add(stepId);
-        const s = f.steps.find((step) => step.id === stepId); if (!s) break;
-        const log = (action: string, text: string) => newLogs.push({ id: crypto.randomUUID(), customerId: c.id, flowId: f.id, flowName: f.name, action, text, at: Date.now() + newLogs.length, status: "simulado" });
-        let conditionPassed: boolean | undefined;
-        if (s.type === "condicao") {
-          conditionPassed = !!s.config.tag && cur.tags.includes(s.config.tag);
-          log("Condição", `${cur.name}: tag "${s.config.tag ?? ""}" → ${conditionPassed ? "Sim" : "Não"}`);
-        }
-        else if (s.type === "aguardar") log("Aguardar", `${s.config.minutes} min (pulado na simulação)`);
-        else if (s.type === "aplicar_tag" && s.config.tag) { cur = { ...cur, tags: [...new Set([...cur.tags, s.config.tag])] }; log("Aplicar tag", s.config.tag); }
-        else if (s.type === "remover_tag" && s.config.tag) { cur = { ...cur, tags: cur.tags.filter((t) => t !== s.config.tag) }; log("Remover tag", s.config.tag); }
-        else if (s.type !== "aplicar_tag" && s.type !== "remover_tag") {
-          let text = fill(s.config.text ?? "", cur); let image: string | undefined;
-          if (s.type === "lembrar_pagamento" && cur.pendingPayment) text += `\n💳 ${cur.pendingPayment.method}: R$ ${cur.pendingPayment.value} · expira ${new Date(cur.pendingPayment.expiresAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
-          if (s.type === "followup_passeio") { const t = tours.find((x) => x.id === cur.interestTourId); if (t) { text += `\n📍 ${t.location}\n${t.description}\n💰 De R$ ${t.price} por R$ ${Math.round(t.price * (1 - (s.config.discount ?? 0) / 100))}`; if (s.config.withPhotos) image = t.image; } }
-          cur = { ...cur, buffer: pushBuffer(cur.buffer, msg("bot", text, image)), lastInteraction: Date.now() };
-          log(({ lembrar_pagamento: "Lembrete de pagamento", followup_passeio: "Follow-up de passeio", mensagem: "Mensagem" } as Record<string, string>)[s.type] ?? s.type, text);
-        }
-        stepId = nextStepId(f, s.id, conditionPassed);
-      }
-    }
-    if (newLogs.length) setLogs((l) => [...newLogs.reverse(), ...l]);
-    return { customer: cur, count: matched.length };
-  }, []);
-
-  const store: Store = useMemo(() => ({
-    tours, customers, flows, logs, evolution,
-    receiveMessage: (phone, text, name) => {
-      const digits = phone.replace(/\D/g, "");
-      const existing = customers.find((c) => c.phone === digits);
-      let c: Customer = existing ?? { id: crypto.randomUUID(), name: name || `Lead ${digits.slice(-4)}`, phone: digits, createdAt: Date.now(), tags: ["novo lead"], summary: "", lastInteraction: Date.now(), buffer: [], purchases: [], unread: 0 };
-      c = { ...c, buffer: pushBuffer(c.buffer, msg("cliente", text)), lastInteraction: Date.now(), unread: c.unread + 1 };
-      const before = new Set(c.tags); const a = analyze(c, tours);
-      c = { ...c, ...a, interestTourId: a.interestTourId ?? c.interestTourId };
-      let r = runFlows(c, "mensagem_recebida", undefined, flows);
-      for (const t of a.tags.filter((t) => !before.has(t))) r = runFlows(r.customer, "tag_aplicada", t, flows);
-      c = r.customer;
-      setCustomers((cs) => (existing ? cs.map((x) => (x.id === c.id ? c : x)) : [c, ...cs]));
-      return c;
-    },
-    sendMessage: (id, text, from = "agente") => update(id, (c) => ({ ...c, buffer: pushBuffer(c.buffer, msg(from, text)), lastInteraction: Date.now() })),
-    setTags: (id, tags) => {
-      const c = customers.find((x) => x.id === id); if (!c) return;
-      let r = { customer: { ...c, tags } };
-      for (const t of tags.filter((t) => !c.tags.includes(t))) r = runFlows(r.customer, "tag_aplicada", t, flows);
-      update(id, () => r.customer);
-    },
-    createPayment: (id, method, minutes) => {
-      const c = customers.find((x) => x.id === id); if (!c) return;
-      const tour = tours.find((t) => t.id === c.interestTourId) ?? tours[0]; if (!tour) return;
-      let n: Customer = { ...c, pendingPayment: { value: tour.price, method, expiresAt: Date.now() + minutes * 60_000, tourId: tour.id }, tags: [...new Set([...c.tags, "aguardando pagamento"])] };
-      n = { ...n, buffer: pushBuffer(n.buffer, msg("agente", `${method === "PIX" ? "PIX copia-e-cola" : "Link de pagamento"} gerado: R$ ${tour.price} — válido por ${minutes} min.`)) };
-      update(id, () => n);
-    },
-    triggerEvent: (id, type, value) => {
-      const c = customers.find((x) => x.id === id); if (!c) return 0;
-      const r = runFlows(c, type, value, flows); update(id, () => r.customer); return r.count;
-    },
-    saveFlow: (f) => setFlows((fs) => (fs.some((x) => x.id === f.id) ? fs.map((x) => (x.id === f.id ? f : x)) : [...fs, f])),
-    deleteFlow: (id) => setFlows((fs) => fs.filter((f) => f.id !== id)),
-    setEvolution: (e) => setEvo((s) => ({ ...s, ...e })),
-    markRead: (id) => update(id, (c) => ({ ...c, unread: 0 })),
-  }), [customers, flows, logs, evolution, runFlows]);
-
-  // Dados mockados dependem do horário atual: renderiza só no navegador para evitar divergência com o servidor.
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  return <Ctx.Provider value={store}>{ready ? children : null}</Ctx.Provider>;
+const Ctx=createContext<Store|null>(null);
+export function StoreProvider({children}:{children:ReactNode}) {
+ const {data}=useSuspenseQuery(crmQueryOptions);const queryClient=useQueryClient();
+ const patch=useServerFn(patchCustomer);const send=useServerFn(sendCrmMessage);const create=useServerFn(createConversation);const save=useServerFn(saveCrmFlow);const remove=useServerFn(deleteCrmFlow);
+ const replaceCustomer=useCallback((c:Customer)=>queryClient.setQueryData(crmQueryOptions.queryKey,(old:typeof data|undefined)=>old?{...old,customers:old.customers.some(x=>x.id===c.id)?old.customers.map(x=>x.id===c.id?c:x):[c,...old.customers]}:old),[queryClient]);
+ const report=(error:unknown)=>toast.error(error instanceof Error?error.message:'Não foi possível salvar.');
+ const update=useCallback((id:string,params:{tags?:string[];unread?:0})=>{void patch({data:{id,...params}}).then(replaceCustomer).catch(report);},[patch,replaceCustomer]);
+ const store:Store=useMemo(()=>({
+  ...data,
+  receiveMessage:()=>{throw new Error('Use o Simulador para testes isolados ou o webhook Evolution para mensagens reais.');},
+  createConversation:async(phone,name)=>{const c=await create({data:{phone,name}});replaceCustomer(c);return c;},
+  sendMessage:async(id,text)=>{const c=await send({data:{id,text}});replaceCustomer(c);},
+  setTags:(id,tags)=>update(id,{tags}),markRead:(id)=>update(id,{unread:0}),
+  createPayment:()=>toast.error('Cobrança real ainda não configurada. Nenhum PIX ou link foi gerado.'),
+  triggerEvent:()=>{toast('Execute testes de mensagens no Simulador. As automações reais ainda não estão ativadas.');return 0;},
+  saveFlow:(flow)=>{queryClient.setQueryData(crmQueryOptions.queryKey,{...data,flows:data.flows.some(f=>f.id===flow.id)?data.flows.map(f=>f.id===flow.id?flow:f):[...data.flows,flow]});void save({data:flow}).catch(report);},
+  deleteFlow:(id)=>{void remove({data:id}).then(()=>queryClient.invalidateQueries({queryKey:crmQueryOptions.queryKey})).catch(report);},
+  setEvolution:()=>{void queryClient.invalidateQueries({queryKey:crmQueryOptions.queryKey});},
+ }),[data,create,send,save,remove,update,replaceCustomer,queryClient]);
+ return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }
-export const useStore = () => { const s = useContext(Ctx); if (!s) throw new Error("StoreProvider ausente"); return s; };
-export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-export const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "agora" : m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`; };
+export function useStore(){const s=useContext(Ctx);if(!s)throw new Error('StoreProvider ausente');return s;}
+export const brl=(v:number)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+export const ago=(t:number)=>{const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?`${m} min`:m<1440?`${Math.round(m/60)} h`:`${Math.round(m/1440)} d`;};

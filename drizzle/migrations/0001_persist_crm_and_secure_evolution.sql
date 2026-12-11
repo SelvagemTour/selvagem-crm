@@ -1,0 +1,56 @@
+create function public.crm_is_active_member() returns boolean language sql stable security definer set search_path = public as $$ select exists(select 1 from public.team_members where user_id=(select auth.uid()) and status='ativo') $$;
+revoke all on function public.crm_is_active_member() from public, anon;
+grant execute on function public.crm_is_active_member() to authenticated, service_role;
+create table public.crm_customers (id text primary key default gen_random_uuid()::text, phone text not null unique, data jsonb not null, updated_at timestamptz not null default now());
+grant select, insert, update, delete on public.crm_customers to authenticated; grant all on public.crm_customers to service_role;
+alter table public.crm_customers enable row level security;
+create policy crm_customers_team on public.crm_customers for all to authenticated using ((select public.crm_is_active_member())) with check ((select public.crm_is_active_member()));
+create index crm_customers_updated_idx on public.crm_customers(updated_at desc);
+create table public.crm_tours (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
+grant select, insert, update, delete on public.crm_tours to authenticated; grant all on public.crm_tours to service_role;
+alter table public.crm_tours enable row level security;
+create policy crm_tours_team on public.crm_tours for all to authenticated using ((select public.crm_is_active_member())) with check ((select public.crm_is_active_member()));
+create table public.crm_flows (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
+grant select, insert, update, delete on public.crm_flows to authenticated; grant all on public.crm_flows to service_role;
+alter table public.crm_flows enable row level security;
+create policy crm_flows_team on public.crm_flows for all to authenticated using ((select public.crm_is_active_member())) with check ((select public.crm_is_active_member()));
+create table public.crm_dispatch_logs (id text primary key, customer_id text not null references public.crm_customers(id) on delete cascade, data jsonb not null, created_at timestamptz not null default now());
+grant select, insert on public.crm_dispatch_logs to authenticated; grant all on public.crm_dispatch_logs to service_role;
+alter table public.crm_dispatch_logs enable row level security;
+create policy crm_logs_read on public.crm_dispatch_logs for select to authenticated using ((select public.crm_is_active_member()));
+create policy crm_logs_write on public.crm_dispatch_logs for insert to authenticated with check ((select public.crm_is_active_member()));
+create index crm_logs_customer_idx on public.crm_dispatch_logs(customer_id,created_at desc);
+create table public.crm_evolution_settings (id text primary key default 'primary' check(id='primary'), server_url text not null, instance text not null, status text not null default 'desconectado', updated_at timestamptz not null default now());
+grant select on public.crm_evolution_settings to authenticated; grant all on public.crm_evolution_settings to service_role;
+alter table public.crm_evolution_settings enable row level security;
+create policy crm_evolution_read on public.crm_evolution_settings for select to authenticated using ((select public.crm_is_active_member()));
+create table public.crm_evolution_secrets (id text primary key default 'primary' check(id='primary'), encrypted_key text not null, encrypted_webhook_token text not null);
+grant all on public.crm_evolution_secrets to service_role;
+alter table public.crm_evolution_secrets enable row level security;
+create table public.crm_webhook_receipts (id text primary key, received_at timestamptz not null default now());
+grant all on public.crm_webhook_receipts to service_role;
+alter table public.crm_webhook_receipts enable row level security;
+create function public.crm_append_message(_phone text, _name text, _message jsonb, _receipt_id text default null) returns jsonb language plpgsql security invoker set search_path=public as $$
+declare c public.crm_customers; n bigint; b jsonb; mid text; begin
+if _receipt_id is not null then
+insert into public.crm_webhook_receipts(id) values(_receipt_id) on conflict do nothing;
+if not found then return null; end if;
+end if;
+n := floor(extract(epoch from clock_timestamp())*1000)::bigint;
+insert into public.crm_customers(phone,data) values(_phone,jsonb_build_object('name',coalesce(nullif(_name,''),_phone),'phone',_phone,'createdAt',n,'lastInteraction',n,'tags',jsonb_build_array('novo lead'),'summary','','buffer','[]'::jsonb,'purchases','[]'::jsonb,'unread',0)) on conflict(phone) do nothing;
+select * into c from public.crm_customers where phone=_phone for update;
+mid:=_message->>'id';
+if exists(select 1 from jsonb_array_elements(c.data->'buffer') x where x->>'id'=mid) then return c.data||jsonb_build_object('id',c.id); end if;
+select coalesce(jsonb_agg(v order by ord),'[]'::jsonb) into b from (select v,ord from jsonb_array_elements((c.data->'buffer')||jsonb_build_array(_message)) with ordinality t(v,ord) order by ord desc limit 8) q;
+c.data:=c.data||jsonb_build_object('id',c.id,'buffer',b,'lastInteraction',n,'unread',coalesce((c.data->>'unread')::int,0)+case when _message->>'from'='cliente' then 1 else 0 end);
+if _message->>'from'='cliente' then c.data:=c.data||jsonb_build_object('summary',left(_message->>'text',500)); end if;
+update public.crm_customers set data=c.data,updated_at=now() where id=c.id;
+return c.data;
+end $$;
+revoke all on function public.crm_append_message(text,text,jsonb,text) from public,anon;
+grant execute on function public.crm_append_message(text,text,jsonb,text) to authenticated,service_role;
+create function public.crm_patch_customer(_id text,_patch jsonb) returns jsonb language plpgsql security invoker set search_path=public as $$ declare result jsonb; begin
+update public.crm_customers set data=data||(_patch-'id'-'phone'-'buffer'-'createdAt'),updated_at=now() where id=_id returning data||jsonb_build_object('id',id) into result;
+return result; end $$;
+revoke all on function public.crm_patch_customer(text,jsonb) from public,anon;
+grant execute on function public.crm_patch_customer(text,jsonb) to authenticated,service_role;

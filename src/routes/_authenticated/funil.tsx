@@ -1,3 +1,4 @@
+import { crmQueryOptions } from "@/lib/crm.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, type DragEvent } from "react";
 import { ArrowRight, Clock, GripVertical, MapPin, MessageCircle, Search, TrendingUp, Users, Wallet } from "lucide-react";
@@ -10,6 +11,7 @@ import { customerStageValue, FUNNEL_STAGES, getSalesStage, tagsForSalesStage, ty
 import type { Customer } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/funil")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(crmQueryOptions),
   head: () => ({
     meta: [
       { title: "Funil de vendas — Selvagem CRM" },

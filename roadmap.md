@@ -1,3 +1,7 @@
-# Novas páginas e acesso real
-- [x] Funil de vendas completo, configurações de equipe, login real, proteção das páginas e recuperação de senha.
-- [ ] Confirmar o envio real de convites por e-mail com uma conta da equipe.
+# Persistência e atendimento real
+- [ ] Salvar clientes, conversas, passeios, fluxos e logs sem exemplos automáticos.
+- [ ] Conectar configuração, QR, status e envio real da Evolution com chave protegida.
+- [ ] Receber webhook autenticado, sem duplicatas, com buffer de oito mensagens.
+- [ ] Validar persistência, permissões e páginas no navegador.
+- [ ] Testar WhatsApp externo com servidor e chave do usuário (aguarda configuração).
+- [ ] Confirmar convites reais por e-mail (aguarda conta da equipe).

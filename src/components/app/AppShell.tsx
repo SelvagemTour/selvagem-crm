@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { LayoutDashboard, MessagesSquare, Users, Workflow, PlugZap, FlaskConical, Compass, Search, KanbanSquare, Settings, LogOut } from "lucide-react";
-import { useStore } from "@/lib/store";
+import { StoreProvider, useStore } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 
 const nav = [
@@ -16,6 +16,10 @@ const nav = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
+  return <StoreProvider><ConnectedShell>{children}</ConnectedShell></StoreProvider>;
+}
+
+function ConnectedShell({ children }: { children: ReactNode }) {
   const { customers, evolution } = useStore();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -53,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="m-3 hidden rounded-xl bg-card p-3 text-xs shadow-sm ring-1 ring-border lg:block">
           <div className="flex items-center gap-2 font-medium"><span className={`h-2 w-2 rounded-full ${evolution.status === "conectado" ? "bg-success" : "bg-warning"}`} />WhatsApp: {evolution.status.replace("_", " ")}</div>
-          <div className="mt-1 text-muted-foreground">Dados de demonstração</div>
+          <div className="mt-1 text-muted-foreground">Conversas da equipe</div>
         </div>
         <div className="border-t p-2 lg:p-3">
           <Link to="/configuracoes" title="Configurações" className="flex items-center justify-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/75 hover:bg-sidebar-accent lg:justify-start" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground font-semibold" }}><Settings className="h-4 w-4" /><span className="hidden lg:inline">Configurações</span></Link>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze, pushBuffer, BUFFER_SIZE } from "@/lib/ai-mock";
-import { tours } from "@/lib/mock-data";
+import { tours } from "./fixtures/mock-data";
 import type { Customer } from "@/lib/types";
 const base = (texts: string[]): Customer => ({ id: "x", name: "A", phone: "1", createdAt: 0, tags: [], summary: "", lastInteraction: 0, purchases: [], unread: 0,
   buffer: texts.map((t, i) => ({ id: String(i), from: "cliente", text: t, at: i })) });
