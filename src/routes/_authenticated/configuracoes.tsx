@@ -14,8 +14,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getTeamDirectory, inviteTeamMember, teamQueryOptions, type TeamRole } from "@/lib/team.functions";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(teamQueryOptions),
-  loader: ({ context }) => context.queryClient.ensureQueryData(crmQueryOptions),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(teamQueryOptions),
+    context.queryClient.ensureQueryData(crmQueryOptions),
+  ]),
   head: () => ({
     meta: [
       { title: "Configurações da equipe — Selvagem CRM" },
