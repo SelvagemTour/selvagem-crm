@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { customerSchema, flowSchema, tourSchema } from './crm-schemas';
 import type { Customer, Flow, Tour, DispatchLog } from './types';
 import type { Json } from '@/integrations/supabase/types';
-const json=(value:unknown):Json=>JSON.parse(JSON.stringify(value));
+const json=(value:unknown):NonNullable<Json>=>JSON.parse(JSON.stringify(value));
 export const getCrm = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const results=await Promise.all([
     context.supabase.from('crm_customers').select('id,data').order('updated_at',{ascending:false}).limit(500),
