@@ -20,3 +20,11 @@ export const samplePayload = (phone: string, name: string, text: string): Evolut
   event: "messages.upsert", instance: "agencia-principal",
   data: { key: { remoteJid: `${phone}@s.whatsapp.net`, fromMe: false, id: crypto.randomUUID().slice(0, 12).toUpperCase() }, pushName: name, message: { conversation: text } },
 });
+/** Espelhamento: aceita mensagens do cliente e as enviadas pela equipe no próprio WhatsApp. */
+export function parseMirrored(p: EvolutionUpsert) {
+  if (!/messages[._]upsert/i.test(p.event)) return null;
+  const text = p.data.message?.conversation ?? p.data.message?.extendedTextMessage?.text;
+  if (!text || !/^\d{8,15}@s\.whatsapp\.net$/.test(p.data.key.remoteJid)) return null;
+  const fromMe = Boolean(p.data.key.fromMe);
+  return { phone: p.data.key.remoteJid.split("@")[0] ?? "", name: fromMe ? undefined : p.data.pushName, text, from: (fromMe ? "agente" : "cliente") as "agente" | "cliente" };
+}

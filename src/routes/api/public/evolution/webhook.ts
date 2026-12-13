@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { evolutionUpsertSchema, parseIncoming } from '@/lib/evolution';
+import { evolutionUpsertSchema, parseMirrored } from '@/lib/evolution';
 import { tokensMatch } from '@/lib/crm-schemas';
 export const Route=createFileRoute('/api/public/evolution/webhook')({server:{handlers:{POST:async({request})=>{
  const secret=process.env['CRM_ENCRYPTION_KEY'];if(!secret)return Response.json({ok:false},{status:503});
@@ -21,10 +21,11 @@ export const Route=createFileRoute('/api/public/evolution/webhook')({server:{han
   return Response.json({ok:!error},{status:error?500:200});
  }
  const parsed=evolutionUpsertSchema.safeParse(body);if(!parsed.success)return Response.json({ok:false},{status:400});
- const message=parseIncoming(parsed.data);if(!message)return Response.json({ok:true,ignored:true});
+ const message=parseMirrored(parsed.data);if(!message)return Response.json({ok:true,ignored:true});
  const messageId=parsed.data.data.key.id;if(!messageId)return Response.json({ok:false},{status:400});
  const receiptId=settings.instance+':'+messageId;
- const {data,error}=await supabaseAdmin.rpc('crm_append_message',{_phone:message.phone,_name:message.name??message.phone,_message:{id:receiptId,from:'cliente',text:message.text,at:Date.now()},_receipt_id:receiptId});
+ const {data,error}=await supabaseAdmin.rpc('crm_append_message',{_phone:message.phone,_name:message.name??message.phone,_message:{id:receiptId,from:message.from,text:message.text,at:Date.now()},_receipt_id:receiptId});
  if(error)return Response.json({ok:false},{status:500});
+ if(data!==null){const {refreshCustomerSummary}=await import('@/lib/ai.server');await refreshCustomerSummary(supabaseAdmin,data);}
  return Response.json({ok:true,duplicate:data===null});
 }}}});

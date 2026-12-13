@@ -15,6 +15,20 @@
       "when": 1797009802848,
       "tag": "0001_persist_crm_and_secure_evolution",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797171651255,
+      "tag": "0002_crm_ai_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797171717395,
+      "tag": "0003_keep_ai_summary_on_new_messages",
+      "breakpoints": true
     }
   ]
 }

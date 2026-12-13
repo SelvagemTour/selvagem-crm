@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      crm_ai_secrets: {
+        Row: {
+          encrypted_openai_key: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          encrypted_openai_key: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          encrypted_openai_key?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_ai_settings: {
+        Row: {
+          enabled: boolean
+          id: string
+          last_error: string | null
+          model: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          model?: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          model?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       crm_customers: {
         Row: {
           data: NonNullable<Json>
@@ -247,6 +291,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      crm_ai_configured: { Args: Record<PropertyKey, never>; Returns: boolean }
       crm_append_message: {
         Args: {
           _message: Json
