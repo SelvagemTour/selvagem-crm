@@ -40,4 +40,5 @@ use the editor.
 - AI configuration lives in a dedicated settings panel; its server operation validates membership and administration before reading or changing configuration, so credentials never return to browsers.
 - Shared CRM route errors show access failures and retry through Router and Query invalidation, so failed loaders can recover without bypassing sign-in.
 - Evolution webhook parsing is shared (src/lib/evolution.ts) between /api/public/evolution/webhook and the simulator so tests match production input.
+- Resolve individual Evolution JIDs in one shared helper, preferring a supplied phone JID over a numeric LID, so inbound and mirrored parsing follow the same rules.
 <!-- AGENT-MEMORY:END -->
