@@ -8,8 +8,10 @@
 
 # Finalização do CRM observador no Supabase externo
 - [x] Criar estrutura CRM isolada sem alterar reservas ou seus acessos.
-- [ ] Finalizar configuração da OpenAI com controles administrativos.
-- [ ] Tornar o monitor somente leitura e bloquear envio no servidor.
-- [ ] Validar resumo cumulativo, tags manuais, deduplicação e concorrência.
-- [ ] Validar testes, páginas e erros; salvar alterações.
+- [x] Finalizar configuração da OpenAI com controles administrativos.
+- [x] Tornar o monitor somente leitura e bloquear envio no servidor.
+- [x] Validar resumo cumulativo, tags manuais, deduplicação e concorrência (testes unitários e verificações SQL revertidas).
+- [x] Validar 29 testes, compilação, login e proteção das páginas; revisão concluída.
 - [ ] Testar OpenAI e WhatsApp externos (aguarda chaves e instância do usuário).
+- [ ] Validar páginas com sessão real no Supabase externo (sessão automática indisponível; requer teste do usuário).
+- [ ] Revisar avisos preexistentes do sistema de reservas (fora do escopo desta finalização).

@@ -37,5 +37,7 @@ use the editor.
 - Live summaries use the administrator’s own OpenAI key and previous summary plus eight mirrored messages; keyword analysis remains simulator-only.
 - CRM memberships and invitations use dedicated crm_ tables and helpers; never change reservation roles, policies or signup behavior, to isolate permissions.
 - AI writes compare the last message ID and merge AI-owned tags separately from manual tags, to prevent stale analysis and lost edits.
+- AI configuration lives in a dedicated settings panel; its server operation validates membership and administration before reading or changing configuration, so credentials never return to browsers.
+- Shared CRM route errors show access failures and retry through Router and Query invalidation, so failed loaders can recover without bypassing sign-in.
 - Evolution webhook parsing is shared (src/lib/evolution.ts) between /api/public/evolution/webhook and the simulator so tests match production input.
 <!-- AGENT-MEMORY:END -->

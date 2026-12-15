@@ -61,8 +61,8 @@ function Configuracoes() {
     event.preventDefault();
     setSaving(true);
     try {
-      await invite({ data: { email, role } });
-      toast.success(`Convite enviado para ${email}.`);
+      const result = await invite({ data: { email, role } });
+      toast.success(result.existingAccount ? `Acesso ao CRM liberado para ${email}. Use a senha já existente.` : `Convite enviado para ${email}.`);
       setEmail("");
       setRole("atendente");
       setOpen(false);

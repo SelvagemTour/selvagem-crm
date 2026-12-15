@@ -91,6 +91,22 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existingAccount, error: accountError } = await supabaseAdmin
+      .from("profiles").select("id,email").eq("email", data.email).maybeSingle();
+    if (accountError) {
+      await context.supabase.from("crm_team_invitations").delete().eq("id", invitation.id);
+      throw new Error("Não foi possível verificar a conta convidada.");
+    }
+    if (existingAccount?.email) {
+      const { error: memberError } = await supabaseAdmin.from("crm_team_members").insert({ user_id: existingAccount.id, email: existingAccount.email, role: data.role, status: "ativo" });
+      if (memberError) {
+        await context.supabase.from("crm_team_invitations").delete().eq("id", invitation.id);
+        throw new Error("Não foi possível liberar o acesso ao CRM.");
+      }
+      const { error: statusError } = await supabaseAdmin.from("crm_team_invitations").update({ status: "aceito" }).eq("id", invitation.id);
+      if (statusError) throw new Error("Acesso liberado, mas não foi possível atualizar o convite. Atualize a equipe antes de tentar novamente.");
+      return { ok: true as const, existingAccount: true };
+    }
     const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
       redirectTo: `${requestOrigin()}/auth`,
     });
@@ -100,5 +116,5 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
       throw new Error("Não foi possível enviar o convite. Tente novamente.");
     }
 
-    return { ok: true as const };
+    return { ok: true as const, existingAccount: false };
   });
