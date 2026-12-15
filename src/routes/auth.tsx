@@ -111,7 +111,7 @@ function AuthPage() {
             { icon: CheckCircle2, label: "Funil de vendas" },
           ].map(({ icon: Icon, label }) => <div key={label} className="rounded-xl bg-card/10 p-4 ring-1 ring-card/15"><Icon className="mb-3 h-5 w-5" /><span className="text-sm font-medium">{label}</span></div>)}</div>
         </div>
-        <p className="relative text-sm opacity-65">Feito para agências que transformam conversas em experiências.</p>
+        <p className="relative text-sm opacity-65">{"\n"}</p>
       </section>
 
       <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10">
