@@ -1325,9 +1325,23 @@ export type Database = {
         Args: { _expected_message_id: string; _id: string; _patch: Json }
         Returns: boolean
       }
+      crm_delete_customer: {
+        Args: { _id: string; _mode: string }
+        Returns: boolean
+      }
       crm_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       crm_is_member: { Args: Record<PropertyKey, never>; Returns: boolean }
       crm_patch_customer: { Args: { _id: string; _patch: Json }; Returns: Json }
+      crm_phone_key: { Args: { _phone: string }; Returns: string }
+      crm_reservation_sales: {
+        Args: { _customer_ids: string[] }
+        Returns: {
+          customer_id: string
+          purchases: Json
+          reservation_count: number
+          total_sales: number
+        }[]
+      }
       find_email_by_phone: { Args: { _digits: string }; Returns: string }
       generate_unique_tour_slug: {
         Args: { _base: string; _id: string }
