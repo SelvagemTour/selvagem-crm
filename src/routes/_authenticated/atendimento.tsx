@@ -1,6 +1,7 @@
 import { crmQueryOptions } from "@/lib/crm.functions";
 import { aiSettingsQueryOptions } from "@/lib/ai.functions";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { CrmRouteError, CrmNotFound } from "@/components/app/CrmRouteError";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/_authenticated/atendimento")({
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(crmQueryOptions), context.queryClient.ensureQueryData(aiSettingsQueryOptions)]),
   head: () => ({ meta: [{ title: "Monitor de conversas — Selvagem CRM" }, { name: "description", content: "Monitor das últimas mensagens do WhatsApp e resumo cumulativo de cada cliente." }, { property: "og:title", content: "Monitor de conversas — Selvagem CRM" }, { property: "og:description", content: "Últimas mensagens e resumo de IA, sem envio pelo sistema." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Atendimento,
+  errorComponent: CrmRouteError,
+  notFoundComponent: CrmNotFound,
 });
 
 function Atendimento() {
@@ -26,7 +29,7 @@ function Atendimento() {
   const active = customers.find((c) => c.id === sel) ?? list[0];
   const [newTag, setNewTag] = useState("");
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (active?.unread) markRead(active.id); end.current?.scrollIntoView(); }, [active?.id, active?.buffer.length]);
+  useEffect(() => { if (active?.unread) markRead(active.id); end.current?.scrollIntoView(); }, [active?.id, active?.buffer.at(-1)?.id, active?.unread]);
   if (!active) return <div className="mx-auto max-w-lg p-8"><h1 className="mb-2 font-display text-2xl font-bold">Monitor de conversas</h1><p className="mb-6 text-sm text-muted-foreground">Nenhuma conversa sincronizada. Conecte a Evolution e cadastre o webhook para receber as próximas mensagens enviadas e recebidas no WhatsApp. Conversas antigas não são importadas automaticamente.</p><p className="mb-4 text-sm text-muted-foreground">O CRM apenas observa: você continua conversando pelo WhatsApp. Aqui ficam as últimas oito mensagens e o resumo acumulado.</p><Link to="/evolution" className="mt-4 inline-block text-sm underline">Abrir Evolution API</Link></div>;
   const tour = tours.find((t) => t.id === active.interestTourId);
 
@@ -43,7 +46,7 @@ function Atendimento() {
         ))}
       </div>
 
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-col">
         <div className="border-b bg-card px-6 py-4">
           <div className="flex items-center justify-between"><div><div className="font-semibold">{active.name}</div><div className="text-xs text-muted-foreground">+{active.phone}</div></div>
             <Link to="/clientes/$id" params={{ id: active.id }} className="text-sm text-primary hover:underline">Ver perfil</Link></div>
@@ -53,7 +56,7 @@ function Atendimento() {
           </div>
           <div className="mt-2 flex flex-wrap gap-1">{active.tags.map((t) => <TagBadge key={t} tag={t} />)}</div>
         </div>
-        <div className="flex-1 space-y-3 overflow-y-auto bg-muted/40 px-6 py-4">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-muted/40 px-6 py-4">
           <div className="text-center text-xs text-muted-foreground">Buffer enxuto: últimas {BUFFER_SIZE} mensagens</div>
           {active.buffer.map((m) => (
             <div key={m.id} className={`flex ${m.from === "cliente" ? "justify-start" : "justify-end"}`}>

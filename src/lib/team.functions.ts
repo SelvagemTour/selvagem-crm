@@ -29,17 +29,25 @@ export const getTeamDirectory = createServerFn({ method: "GET" })
     const { data: isAdmin, error: adminError } = await context.supabase.rpc("crm_is_admin");
     if (adminError) throw new Error("Não foi possível validar seu acesso.");
 
+    const { data: invitations, error: invitationError } = await context.supabase
+      .from("crm_team_invitations")
+      .select("id,email,role,created_at")
+      .eq("status", "pendente")
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (invitationError) throw new Error("Não foi possível carregar os convites.");
+
     return {
       currentUserId: context.userId,
       isAdmin: Boolean(isAdmin),
-      members: members.map((member) => ({
+      members: [...members.map((member) => ({
         id: member.id,
         userId: member.user_id,
         email: member.email,
         status: member.status,
         createdAt: member.created_at,
         role: member.role as TeamRole,
-      })) satisfies TeamMemberDTO[],
+      })), ...(invitations ?? []).map((invitation) => ({ id: invitation.id, userId: "", email: invitation.email, role: invitation.role as TeamRole, status: "convidado", createdAt: invitation.created_at }))] satisfies TeamMemberDTO[],
     };
   });
 

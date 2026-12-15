@@ -36,11 +36,11 @@ export function applyAiResult(customer: Customer, tours: Tour[], result: AiResul
   const tourName = tour?.name ?? result.tour?.trim();
   let aiTags: string[] = [];
   const stage: SalesStage = result.stage;
-  if (stage !== "novo" && tourName) aiTags.push(`interesse:${tourName}`);
+  if (stage !== "novo" && tourName) aiTags.push(`interesse:${tourName}`.slice(0, 100));
   aiTags = tagsForSalesStage(aiTags, stage);
   if (stage === "novo") aiTags.unshift("novo lead");
   for (const t of result.tags ?? []) { const v = t.trim().toLowerCase(); if (v && !SYSTEM_TAGS.has(v) && !v.startsWith("interesse:")) aiTags.push(v); }
-  aiTags = [...new Set(aiTags)];
-  const manualTags = customer.tags.filter((tag) => !(customer.aiTags ?? []).includes(tag));
+  const manualTags = customer.manualTags ?? customer.tags.filter((tag) => !(customer.aiTags ?? []).includes(tag));
+  aiTags = [...new Set(aiTags)].filter((tag) => !manualTags.includes(tag)).slice(0, Math.max(0, 100 - manualTags.length));
   return { summary: result.summary.trim(), tags: [...new Set([...manualTags, ...aiTags])], aiTags, ...(tour ? { interestTourId: tour.id } : {}) };
 }

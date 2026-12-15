@@ -1,6 +1,7 @@
 import { crmQueryOptions } from "@/lib/crm.functions";
 import { aiSettingsQueryOptions } from "@/lib/ai.functions";
 import { AiSettings } from "@/components/app/AiSettings";
+import { CrmRouteError, CrmNotFound } from "@/components/app/CrmRouteError";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -32,6 +33,8 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
     ],
   }),
   component: Configuracoes,
+  errorComponent: CrmRouteError,
+  notFoundComponent: CrmNotFound,
 });
 
 const roleLabels: Record<TeamRole, string> = { admin: "Administrador", gerente: "Gerente", atendente: "Atendente" };

@@ -3,7 +3,7 @@ export const messageSchema = z.object({ id: z.string().min(1).max(200), from: z.
 export const customerSchema = z.object({
   id: z.string().min(1).max(100), phone: z.string().regex(/^\d{8,15}$/), name: z.string().min(1).max(200),
   email: z.string().max(255).optional(), city: z.string().max(200).optional(), createdAt: z.number(), lastInteraction: z.number(),
-  tags: z.array(z.string().max(100)).max(100), aiTags: z.array(z.string().max(100)).max(100).optional(), summary: z.string().max(5000), interestTourId: z.string().max(100).optional(),
+  tags: z.array(z.string().max(100)).max(100), aiTags: z.array(z.string().max(100)).max(100).optional(), manualTags: z.array(z.string().max(100)).max(100).optional(), summary: z.string().max(5000), interestTourId: z.string().max(100).optional(),
   buffer: z.array(messageSchema).max(8), unread: z.number().int().nonnegative(),
   purchases: z.array(z.object({id:z.string(),tourId:z.string(),date:z.string(),value:z.number().nonnegative(),status:z.enum(['realizado','agendado','pendente'])})).max(1000),
   pendingPayment: z.object({ value:z.number().nonnegative(), method:z.enum(['PIX','Link']), expiresAt:z.number(), tourId:z.string() }).optional(),

@@ -44,4 +44,4 @@ export const aiSettingsOperation = createServerFn({ method: "POST" })
     return { isAdmin: Boolean(admin), hasKey: Boolean(key), model: settings?.model ?? "gpt-4o-mini", enabled: Boolean(key && settings?.enabled), lastError: settings?.last_error ?? null, lastSuccessAt: settings?.last_success_at ?? null };
   });
 
-export const aiSettingsQueryOptions = queryOptions({ queryKey: ["ai-settings"], queryFn: () => aiSettingsOperation({ data: { action: "info" } }) });
+export const aiSettingsQueryOptions = queryOptions({ queryKey: ["ai-settings"], queryFn: () => aiSettingsOperation({ data: { action: "info" } }), refetchInterval: 5000 });

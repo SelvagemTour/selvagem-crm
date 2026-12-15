@@ -4,7 +4,7 @@ export interface Tour { id: string; name: string; location: string; price: numbe
 export interface Purchase { id: string; tourId: string; date: string; value: number; status: "realizado" | "agendado" | "pendente" }
 export interface Customer {
   id: string; name: string; phone: string; email?: string | undefined; city?: string | undefined; createdAt: number;
-  tags: string[]; aiTags?: string[] | undefined; summary: string; interestTourId?: string | undefined; lastInteraction: number;
+  tags: string[]; aiTags?: string[] | undefined; manualTags?: string[] | undefined; summary: string; interestTourId?: string | undefined; lastInteraction: number;
   buffer: Msg[]; purchases: Purchase[]; unread: number;
   pendingPayment?: { value: number; method: "PIX" | "Link"; expiresAt: number; tourId: string } | undefined;
 }
