@@ -7,6 +7,8 @@ import type { Customer, Flow, Tour, DispatchLog } from './types';
 import type { Json } from '@/integrations/supabase/types';
 const json=(value:unknown):NonNullable<Json>=>JSON.parse(JSON.stringify(value));
 export const getCrm = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+  const {data:allowed,error:accessError}=await context.supabase.rpc('crm_is_member');
+  if(accessError||!allowed)throw new Error('Sua conta não tem acesso ao CRM. Solicite um convite ao administrador.');
   const results=await Promise.all([
     context.supabase.from('crm_customers').select('id,data').order('updated_at',{ascending:false}).limit(500),
     context.supabase.from('crm_tours').select('data').order('id').limit(500),
@@ -37,25 +39,8 @@ export const saveCrmTour=createServerFn({method:'POST'}).middleware([requireSupa
  const {error}=await context.supabase.from('crm_tours').upsert({id:data.id,data:json(data)});if(error)throw new Error('Não foi possível salvar o passeio.');return data as Tour;
 });
 export const sendCrmMessage=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({id:z.string().max(100),text:z.string().trim().min(1).max(10000)}).parse(v)).handler(async({context,data})=>{
- const {data:c,error}=await context.supabase.from('crm_customers').select('data,phone').eq('id',data.id).single();
- if(error||!c) throw new Error('Conversa não encontrada.');
- const {data:settings}=await context.supabase.from('crm_evolution_settings').select('server_url,instance').eq('id','primary').single();
- if(!settings) throw new Error('Configure a Evolution antes de enviar mensagens.');
- const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
- const {data:secrets}=await supabaseAdmin.from('crm_evolution_secrets').select('encrypted_key').eq('id','primary').single();
- const secret=process.env['CRM_ENCRYPTION_KEY'];if(!secret||!secrets)throw new Error('Salve novamente a configuração Evolution.');
- const {decrypt,evolutionRequest}=await import('./evolution.server');
- const result=await evolutionRequest(settings.server_url,await decrypt(secrets.encrypted_key,secret),'/message/sendText/'+encodeURIComponent(settings.instance),{number:c.phone,text:data.text});
- const customer=customerSchema.parse(c.data);
- const message={id:result?.key?.id??crypto.randomUUID(),from:'agente',text:data.text,at:Date.now()};
- const {data:updated,error:saveError}=await context.supabase.rpc('crm_append_message',{_phone:c.phone,_name:customer.name,_message:json(message)});
- if(saveError)throw new Error('Mensagem enviada, mas o registro falhou. Atualize antes de tentar novamente.');
- return customerSchema.parse(updated) as Customer;
+ throw new Error('O CRM é somente leitura. Envie mensagens diretamente pelo WhatsApp.');
 });
 export const createConversation=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({phone:z.string().regex(/^\d{8,15}$/),name:z.string().trim().min(1).max(200)}).parse(v)).handler(async({context,data})=>{
- const {data:existing}=await context.supabase.from('crm_customers').select('data').eq('phone',data.phone).maybeSingle();
- if(existing)return customerSchema.parse(existing.data) as Customer;
- const now=Date.now();const customer:Customer={id:crypto.randomUUID(),name:data.name,phone:data.phone,createdAt:now,lastInteraction:now,tags:['novo lead'],summary:'',buffer:[],purchases:[],unread:0};
- const {error}=await context.supabase.from('crm_customers').insert({id:customer.id,phone:customer.phone,data:json(customer)});
- if(error)throw new Error('Não foi possível criar a conversa.');return customer;
+ throw new Error('As conversas são criadas automaticamente pelo espelhamento do WhatsApp.');
 });

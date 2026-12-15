@@ -1,4 +1,6 @@
 import { crmQueryOptions } from "@/lib/crm.functions";
+import { aiSettingsQueryOptions } from "@/lib/ai.functions";
+import { AiSettings } from "@/components/app/AiSettings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -17,13 +19,14 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
   loader: ({ context }) => Promise.all([
     context.queryClient.ensureQueryData(teamQueryOptions),
     context.queryClient.ensureQueryData(crmQueryOptions),
+    context.queryClient.ensureQueryData(aiSettingsQueryOptions),
   ]),
   head: () => ({
     meta: [
-      { title: "Configurações da equipe — Selvagem CRM" },
-      { name: "description", content: "Convide membros, acompanhe acessos e organize as funções da equipe." },
-      { property: "og:title", content: "Configurações da equipe — Selvagem CRM" },
-      { property: "og:description", content: "Gestão de membros e permissões do Selvagem CRM." },
+      { title: "Configurações — Selvagem CRM" },
+      { name: "description", content: "Configure os resumos com OpenAI e organize os acessos da equipe." },
+      { property: "og:title", content: "Configurações — Selvagem CRM" },
+      { property: "og:description", content: "OpenAI, equipe e permissões do Selvagem CRM." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -72,10 +75,11 @@ function Configuracoes() {
     <div>
       <PageHeader
         title="Configurações"
-        subtitle="Gerencie quem faz parte da operação e o nível de acesso de cada pessoa."
+        subtitle="Configure a inteligência dos resumos e os acessos da equipe."
         actions={<Button onClick={() => setOpen(true)} disabled={!data.isAdmin} title={!data.isAdmin ? "Somente administradores podem convidar" : undefined}><Plus className="mr-2 h-4 w-4" />Convidar membro</Button>}
       />
       <div className="space-y-6 p-4 lg:p-8">
+        <AiSettings />
         <section className="grid gap-4 sm:grid-cols-3" aria-label="Resumo da equipe">
           {[
             { label: "Membros ativos", value: active, detail: `${data.members.length} pessoas na equipe`, icon: Users },

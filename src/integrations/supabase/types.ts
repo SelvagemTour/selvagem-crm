@@ -119,6 +119,295 @@ export type Database = {
           },
         ]
       }
+      crm_ai_secrets: {
+        Row: {
+          created_at: string
+          encrypted_openai_key: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          encrypted_openai_key: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_openai_key?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_ai_settings: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          last_error: string | null
+          last_success_at: string | null
+          model: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_success_at?: string | null
+          model?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_success_at?: string | null
+          model?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_customers: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          id: string
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: NonNullable<Json>
+          id?: string
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_dispatch_logs: {
+        Row: {
+          created_at: string
+          customer_id: string
+          data: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id: string
+          data: NonNullable<Json>
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_dispatch_logs_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "crm_customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_evolution_secrets: {
+        Row: {
+          created_at: string
+          encrypted_key: string
+          encrypted_webhook_token: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          encrypted_key: string
+          encrypted_webhook_token: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_key?: string
+          encrypted_webhook_token?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_evolution_settings: {
+        Row: {
+          created_at: string
+          id: string
+          instance: string
+          server_url: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          instance: string
+          server_url: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          instance?: string
+          server_url?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_flows: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: NonNullable<Json>
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_team_invitations: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          invited_by: string
+          role: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          invited_by: string
+          role: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          invited_by?: string
+          role?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_team_members: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          role: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      crm_tours: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: NonNullable<Json>
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_webhook_receipts: {
+        Row: {
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lodgings: {
         Row: {
           active: boolean | null
@@ -1022,6 +1311,23 @@ export type Database = {
         Args: { p_changes: Json; p_partner_id: string }
         Returns: Json
       }
+      crm_ai_configured: { Args: Record<PropertyKey, never>; Returns: boolean }
+      crm_append_message: {
+        Args: {
+          _message: Json
+          _name: string
+          _phone: string
+          _receipt_id?: string
+        }
+        Returns: Json
+      }
+      crm_apply_ai_result: {
+        Args: { _expected_message_id: string; _id: string; _patch: Json }
+        Returns: boolean
+      }
+      crm_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      crm_is_member: { Args: Record<PropertyKey, never>; Returns: boolean }
+      crm_patch_customer: { Args: { _id: string; _patch: Json }; Returns: Json }
       find_email_by_phone: { Args: { _digits: string }; Returns: string }
       generate_unique_tour_slug: {
         Args: { _base: string; _id: string }

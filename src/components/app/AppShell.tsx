@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 const nav = [
   { to: "/painel", label: "Painel", icon: LayoutDashboard },
   { to: "/funil", label: "Funil de vendas", icon: KanbanSquare },
-  { to: "/atendimento", label: "Atendimento", icon: MessagesSquare },
+  { to: "/atendimento", label: "Monitor de conversas", icon: MessagesSquare },
   { to: "/clientes", label: "Clientes", icon: Users },
   { to: "/fluxos", label: "Automações", icon: Workflow },
   { to: "/evolution", label: "Evolution API", icon: PlugZap },
@@ -42,7 +42,7 @@ function ConnectedShell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:w-60">
         <Link to="/painel" className="flex items-center gap-3 px-3 py-5 lg:px-4" aria-label="Selvagem CRM — Painel">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Compass className="h-5 w-5" /></div>
-          <div className="hidden min-w-0 lg:block"><div className="flex items-center gap-1.5 font-display text-sm font-bold">Selvagem <span className="rounded bg-primary px-1.5 text-[10px] text-primary-foreground">CRM</span></div><div className="truncate text-xs text-muted-foreground">Central de atendimento</div></div>
+          <div className="hidden min-w-0 lg:block"><div className="flex items-center gap-1.5 font-display text-sm font-bold">Selvagem <span className="rounded bg-primary px-1.5 text-[10px] text-primary-foreground">CRM</span></div><div className="truncate text-xs text-muted-foreground">Inteligência do WhatsApp</div></div>
         </Link>
         <Link to="/clientes" className="mx-4 mb-4 hidden items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm text-muted-foreground ring-1 ring-border lg:flex"><Search className="h-4 w-4" />Buscar clientes</Link>
         <nav className="flex-1 space-y-0.5 px-2 lg:px-3" aria-label="Menu principal"><div className="mb-2 hidden px-3 text-xs font-medium text-muted-foreground lg:block">Menu</div>

@@ -31,9 +31,11 @@ use the editor.
 
 <!-- AGENT-MEMORY:BEGIN -->
 - CRM pages share a TanStack Query cache backed by authenticated server functions and active-team RLS; never seed runtime data, because the live workspace must start empty.
-- Evolution credentials and webhook tokens are encrypted server-side; only administrators configure them, while active members may send messages, so private keys never return to browsers.
+- Evolution credentials and webhook tokens are encrypted server-side; only administrators configure them, and all CRM message sending is blocked, so private keys never return to browsers.
 - Webhook ingestion uses an atomic database function with receipts and an eight-message buffer to prevent duplicates and lost updates.
 - Keep simulator state isolated from live CRM data; mock fixtures belong only under src/test/fixtures.
-- The live conversation context is the last inbound text, not AI analysis; keyword analysis remains simulator-only until a verified AI integration replaces it.
+- Live summaries use the administrator’s own OpenAI key and previous summary plus eight mirrored messages; keyword analysis remains simulator-only.
+- CRM memberships and invitations use dedicated crm_ tables and helpers; never change reservation roles, policies or signup behavior, to isolate permissions.
+- AI writes compare the last message ID and merge AI-owned tags separately from manual tags, to prevent stale analysis and lost edits.
 - Evolution webhook parsing is shared (src/lib/evolution.ts) between /api/public/evolution/webhook and the simulator so tests match production input.
 <!-- AGENT-MEMORY:END -->

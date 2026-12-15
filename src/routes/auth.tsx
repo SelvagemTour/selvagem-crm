@@ -104,9 +104,9 @@ function AuthPage() {
         <div className="relative max-w-xl">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-card/10 px-3 py-1.5 text-sm ring-1 ring-card/20"><ShieldCheck className="h-4 w-4" />Sua operação em um só lugar</div>
           <h1 className="font-display text-5xl font-extrabold leading-tight tracking-tight">Mais passeios vendidos. Menos oportunidades perdidas.</h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed opacity-80">Organize conversas, acompanhe cada negociação e automatize o follow-up da sua equipe.</p>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed opacity-80">Acompanhe as conversas do WhatsApp, preserve os combinados e organize cada negociação com resumos inteligentes.</p>
           <div className="mt-10 grid grid-cols-3 gap-4">{[
-            { icon: MessageCircle, label: "Atendimento inteligente" },
+            { icon: MessageCircle, label: "Monitor de conversas" },
             { icon: Workflow, label: "Automações visuais" },
             { icon: CheckCircle2, label: "Funil de vendas" },
           ].map(({ icon: Icon, label }) => <div key={label} className="rounded-xl bg-card/10 p-4 ring-1 ring-card/15"><Icon className="mb-3 h-5 w-5" /><span className="text-sm font-medium">{label}</span></div>)}</div>
@@ -120,7 +120,7 @@ function AuthPage() {
           <div className="mb-8">
             <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-secondary text-secondary-foreground ring-1 ring-border"><KeyRound className="h-5 w-5" /></div>
             <h2 className="font-display text-3xl font-extrabold tracking-tight">{mode === "login" ? "Bem-vindo de volta" : mode === "signup" ? "Criar sua conta" : "Recuperar senha"}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{mode === "login" ? "Entre com seus dados para acessar o painel da equipe." : mode === "signup" ? "A primeira conta será administradora. As demais precisam de convite." : "Informe seu e-mail e enviaremos um link seguro para criar uma nova senha."}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{mode === "login" ? "Entre com seus dados para acessar o painel da equipe." : mode === "signup" ? "Use a conta do Supabase conectado. O acesso ao CRM é reservado aos administradores e membros convidados." : "Informe seu e-mail e enviaremos um link seguro para criar uma nova senha."}</p>
           </div>
 
           {mode !== "forgot" && <div className="mb-6 grid grid-cols-2 rounded-lg bg-secondary p-1"><button type="button" onClick={() => switchMode("login")} className={`rounded-md px-4 py-2 text-sm font-semibold transition ${mode === "login" ? "bg-card shadow-sm" : "text-muted-foreground"}`}>Entrar</button><button type="button" onClick={() => switchMode("signup")} className={`rounded-md px-4 py-2 text-sm font-semibold transition ${mode === "signup" ? "bg-card shadow-sm" : "text-muted-foreground"}`}>Criar conta</button></div>}

@@ -17,24 +17,16 @@ export interface TeamMemberDTO {
 export const getTeamDirectory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { data: allowed, error: accessError } = await context.supabase.rpc("crm_is_member");
+    if (accessError || !allowed) throw new Error("Sua conta não tem acesso ao CRM. Solicite um convite ao administrador.");
     const { data: members, error } = await context.supabase
-      .from("team_members")
-      .select("id, user_id, email, status, created_at")
+      .from("crm_team_members")
+      .select("id, user_id, email, role, status, created_at")
       .order("created_at", { ascending: true })
       .limit(100);
     if (error) throw new Error("Não foi possível carregar a equipe.");
 
-    const userIds = members.map((member) => member.user_id);
-    const { data: roles, error: rolesError } = await context.supabase
-      .from("user_roles")
-      .select("user_id, role")
-      .in("user_id", userIds);
-    if (rolesError) throw new Error("Não foi possível carregar as permissões.");
-
-    const { data: isAdmin, error: adminError } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
+    const { data: isAdmin, error: adminError } = await context.supabase.rpc("crm_is_admin");
     if (adminError) throw new Error("Não foi possível validar seu acesso.");
 
     return {
@@ -46,7 +38,7 @@ export const getTeamDirectory = createServerFn({ method: "GET" })
         email: member.email,
         status: member.status,
         createdAt: member.created_at,
-        role: roles.find((role) => role.user_id === member.user_id)?.role ?? null,
+        role: member.role as TeamRole,
       })) satisfies TeamMemberDTO[],
     };
   });
@@ -70,21 +62,18 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     role: z.enum(["admin", "gerente", "atendente"]),
   }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
+    const { data: isAdmin } = await context.supabase.rpc("crm_is_admin");
     if (!isAdmin) throw new Error("Somente administradores podem convidar membros.");
 
     const { data: existingMember } = await context.supabase
-      .from("team_members")
+      .from("crm_team_members")
       .select("id")
       .ilike("email", data.email)
       .maybeSingle();
     if (existingMember) throw new Error("Este e-mail já faz parte da equipe.");
 
     const { data: invitation, error } = await context.supabase
-      .from("team_invitations")
+      .from("crm_team_invitations")
       .insert({ email: data.email, role: data.role, invited_by: context.userId })
       .select("id")
       .single();
@@ -99,7 +88,7 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     });
     if (inviteError) {
       console.error("Falha ao enviar convite de equipe:", inviteError.message);
-      await context.supabase.from("team_invitations").delete().eq("id", invitation.id);
+      await context.supabase.from("crm_team_invitations").delete().eq("id", invitation.id);
       throw new Error("Não foi possível enviar o convite. Tente novamente.");
     }
 

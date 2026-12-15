@@ -24,7 +24,7 @@ export const Route=createFileRoute('/api/public/evolution/webhook')({server:{han
  const message=parseMirrored(parsed.data);if(!message)return Response.json({ok:true,ignored:true});
  const messageId=parsed.data.data.key.id;if(!messageId)return Response.json({ok:false},{status:400});
  const receiptId=settings.instance+':'+messageId;
- const {data,error}=await supabaseAdmin.rpc('crm_append_message',{_phone:message.phone,_name:message.name??message.phone,_message:{id:receiptId,from:message.from,text:message.text,at:Date.now()},_receipt_id:receiptId});
+ const {data,error}=await supabaseAdmin.rpc('crm_append_message',{_phone:message.phone,_name:message.name??message.phone,_message:{id:messageId,from:message.from,text:message.text,at:Date.now()},_receipt_id:receiptId});
  if(error)return Response.json({ok:false},{status:500});
  if(data!==null){const {refreshCustomerSummary}=await import('@/lib/ai.server');await refreshCustomerSummary(supabaseAdmin,data);}
  return Response.json({ok:true,duplicate:data===null});

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { validateEvolutionUrl } from './crm-schemas';
 export const evolutionOperation=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({action:z.enum(['info','save','connect','status','webhook','disconnect']),url:z.string().max(1000).optional(),instance:z.string().regex(/^[\w-]{1,100}$/).optional(),apiKey:z.string().min(1).max(2000).optional()}).parse(v)).handler(async({context,data})=>{
- const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
+ const {data:admin}=await context.supabase.rpc('crm_is_admin');
  if(!admin)throw new Error('Somente administradores podem configurar a Evolution.');
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const {encrypt,decrypt,evolutionRequest}=await import('./evolution.server');
