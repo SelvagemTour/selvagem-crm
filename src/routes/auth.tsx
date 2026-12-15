@@ -27,7 +27,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type AuthMode = "login" | "signup" | "forgot";
+type AuthMode = "login" | "forgot";
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -61,21 +61,8 @@ function AuthPage() {
         setNotice("Enviamos um link para redefinir sua senha. Confira sua caixa de entrada.");
         return;
       }
-      if (mode === "signup") {
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/auth` },
-        });
-        if (signUpError) throw signUpError;
-        if (!data.session) {
-          setNotice("Conta criada! Confirme seu e-mail para liberar o acesso ao sistema.");
-          return;
-        }
-      } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-        if (signInError) throw signInError;
-      }
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+      if (signInError) throw signInError;
       toast.success("Bem-vindo ao Selvagem CRM!");
       await navigate({ to: destination, replace: true });
     } catch (caught) {
@@ -119,22 +106,20 @@ function AuthPage() {
           <div className="mb-10 flex items-center gap-3 lg:hidden"><div className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Compass className="h-5 w-5" /></div><span className="font-display text-xl font-extrabold">Selvagem CRM</span></div>
           <div className="mb-8">
             <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-secondary text-secondary-foreground ring-1 ring-border"><KeyRound className="h-5 w-5" /></div>
-            <h2 className="font-display text-3xl font-extrabold tracking-tight">{mode === "login" ? "Bem-vindo de volta" : mode === "signup" ? "Criar sua conta" : "Recuperar senha"}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{mode === "login" ? "Entre com seus dados para acessar o painel da equipe." : mode === "signup" ? "Use a conta do Supabase conectado. O acesso ao CRM é reservado aos administradores e membros convidados." : "Informe seu e-mail e enviaremos um link seguro para criar uma nova senha."}</p>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight">{mode === "login" ? "Bem-vindo de volta" : "Recuperar senha"}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{mode === "login" ? "Entre com sua conta existente. O acesso é reservado aos administradores e membros convidados." : "Informe seu e-mail e enviaremos um link seguro para criar uma nova senha."}</p>
           </div>
-
-          {mode !== "forgot" && <div className="mb-6 grid grid-cols-2 rounded-lg bg-secondary p-1"><button type="button" onClick={() => switchMode("login")} className={`rounded-md px-4 py-2 text-sm font-semibold transition ${mode === "login" ? "bg-card shadow-sm" : "text-muted-foreground"}`}>Entrar</button><button type="button" onClick={() => switchMode("signup")} className={`rounded-md px-4 py-2 text-sm font-semibold transition ${mode === "signup" ? "bg-card shadow-sm" : "text-muted-foreground"}`}>Criar conta</button></div>}
 
           {notice ? <div className="rounded-xl border border-success/30 bg-success/10 p-5 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-success/15 text-success"><Mail className="h-6 w-6" /></div><h3 className="mt-4 font-display text-lg font-bold">Confira seu e-mail</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{notice}</p><Button className="mt-5" variant="outline" onClick={() => switchMode("login")}>Voltar para o login</Button></div> : (
             <form onSubmit={submit} className="space-y-5">
               <div className="space-y-2"><Label htmlFor="email">E-mail</Label><div className="relative"><Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@suaagencia.com.br" className="h-11 pl-10" /></div></div>
-              {mode !== "forgot" && <div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor="password">Senha</Label>{mode === "login" && <button type="button" onClick={() => switchMode("forgot")} className="text-xs font-semibold hover:underline">Esqueci minha senha</button>}</div><div className="relative"><LockKeyhole className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Mínimo de 8 caracteres" className="h-11 px-10" /><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>}
+              {mode !== "forgot" && <div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor="password">Senha</Label>{mode === "login" && <button type="button" onClick={() => switchMode("forgot")} className="text-xs font-semibold hover:underline">Esqueci minha senha</button>}</div><div className="relative"><LockKeyhole className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Mínimo de 8 caracteres" className="h-11 px-10" /><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>}
               {error && <div role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-              <Button type="submit" disabled={loading} className="h-11 w-full">{loading ? "Aguarde..." : mode === "login" ? "Entrar no sistema" : mode === "signup" ? "Criar conta" : "Enviar link de recuperação"}{!loading && <ArrowRight className="ml-2 h-4 w-4" />}</Button>
+              <Button type="submit" disabled={loading} className="h-11 w-full">{loading ? "Aguarde..." : mode === "login" ? "Entrar no sistema" : "Enviar link de recuperação"}{!loading && <ArrowRight className="ml-2 h-4 w-4" />}</Button>
               {mode === "forgot" && <Button type="button" variant="ghost" className="w-full" onClick={() => switchMode("login")}>Voltar para o login</Button>}
             </form>
           )}
-          <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground">Acesso protegido. Ao continuar, você entra no ambiente seguro da sua equipe.</p>
+          <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground">Ainda não tem acesso? Solicite um convite ao administrador da sua equipe.</p>
           <Link to="/" className="sr-only">Página inicial</Link>
         </div>
       </section>
