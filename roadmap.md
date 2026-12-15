@@ -15,3 +15,9 @@
 - [ ] Testar OpenAI e WhatsApp externos (aguarda chaves e instância do usuário).
 - [ ] Validar páginas com sessão real no Supabase externo (sessão automática indisponível; requer teste do usuário).
 - [ ] Revisar avisos preexistentes do sistema de reservas (fora do escopo desta finalização).
+
+# Exclusão e integração de vendas
+- [ ] Adicionar exclusão confirmada de conversas e clientes, sem afetar reservas.
+- [ ] Cruzar reservas confirmadas por telefone e somar vendas no CRM.
+- [ ] Usar catálogo oficial e mostrar passeio abaixo das tags.
+- [ ] Validar permissões, testes e telas; salvar alterações.
