@@ -10,243 +10,773 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "17.1"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
-      crm_ai_secrets: {
+      admin_calendar_tasks: {
         Row: {
-          encrypted_openai_key: string
-          id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          encrypted_openai_key: string
-          id?: string
-          updated_at?: string
-        }
-        Update: {
-          encrypted_openai_key?: string
-          id?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      crm_ai_settings: {
-        Row: {
-          enabled: boolean
-          id: string
-          last_error: string | null
-          model: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          enabled?: boolean
-          id?: string
-          last_error?: string | null
-          model?: string
-          updated_at?: string
-        }
-        Update: {
-          enabled?: boolean
-          id?: string
-          last_error?: string | null
-          model?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      crm_customers: {
-        Row: {
-          data: NonNullable<Json>
-          id: string
-          phone: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          data: NonNullable<Json>
-          id?: string
-          phone: string
-          updated_at?: string
-        }
-        Update: {
-          data?: NonNullable<Json>
-          id?: string
-          phone?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      crm_dispatch_logs: {
-        Row: {
+          all_day: boolean
+          assigned_to: string | null
+          category: string
+          color: string | null
           created_at: string
-          customer_id: string
-          data: NonNullable<Json>
+          created_by: string | null
+          created_by_name: string | null
+          date: string
+          description: string | null
+          end_time: string | null
           id: string
+          priority: string
+          reservation_id: string | null
+          start_time: string | null
+          status: string
+          title: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          all_day?: boolean
+          assigned_to?: string | null
+          category?: string
+          color?: string | null
           created_at?: string
-          customer_id: string
-          data: NonNullable<Json>
-          id: string
+          created_by?: string | null
+          created_by_name?: string | null
+          date: string
+          description?: string | null
+          end_time?: string | null
+          id?: string
+          priority?: string
+          reservation_id?: string | null
+          start_time?: string | null
+          status?: string
+          title: string
+          updated_at?: string
         }
         Update: {
+          all_day?: boolean
+          assigned_to?: string | null
+          category?: string
+          color?: string | null
           created_at?: string
-          customer_id?: string
-          data?: NonNullable<Json>
+          created_by?: string | null
+          created_by_name?: string | null
+          date?: string
+          description?: string | null
+          end_time?: string | null
           id?: string
+          priority?: string
+          reservation_id?: string | null
+          start_time?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "crm_dispatch_logs_customer_id_fkey"
-            columns: ["customer_id"]
+            foreignKeyName: "admin_calendar_tasks_reservation_id_fkey"
+            columns: ["reservation_id"]
             isOneToOne: false
-            referencedRelation: "crm_customers"
+            referencedRelation: "reservations"
             referencedColumns: ["id"]
           },
         ]
       }
-      crm_evolution_secrets: {
+      credit_history: {
         Row: {
-          encrypted_key: string
-          encrypted_webhook_token: string
+          amount: number
+          created_at: string | null
+          description: string | null
+          description_en: string | null
           id: string
+          user_id: string
         }
         ComputedFields: never
         Insert: {
-          encrypted_key: string
-          encrypted_webhook_token: string
+          amount: number
+          created_at?: string | null
+          description?: string | null
+          description_en?: string | null
           id?: string
+          user_id: string
         }
         Update: {
-          encrypted_key?: string
-          encrypted_webhook_token?: string
+          amount?: number
+          created_at?: string | null
+          description?: string | null
+          description_en?: string | null
           id?: string
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "credit_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
-      crm_evolution_settings: {
+      lodgings: {
         Row: {
+          active: boolean | null
+          amenities: string[] | null
+          available_in: string | null
+          banner_image: string | null
+          bed_types: string[] | null
+          boarding_location: string | null
+          category: string
+          checkin: string | null
+          checkout: string | null
+          color: string | null
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          extras: Json | null
+          full_description: string | null
           id: string
-          instance: string
-          server_url: string
-          status: string
-          updated_at: string
+          is_top: boolean
+          itinerary: string | null
+          itinerary_intro: string | null
+          itinerary_tabs: Json | null
+          language: string | null
+          location: string | null
+          max_guests: number | null
+          name: string
+          photos: string[] | null
+          price_per_night: number | null
+          rating: number | null
+          room_type: string | null
+          updated_at: string | null
+          videos: string[] | null
         }
         ComputedFields: never
         Insert: {
+          active?: boolean | null
+          amenities?: string[] | null
+          available_in?: string | null
+          banner_image?: string | null
+          bed_types?: string[] | null
+          boarding_location?: string | null
+          category?: string
+          checkin?: string | null
+          checkout?: string | null
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          extras?: Json | null
+          full_description?: string | null
           id?: string
-          instance: string
-          server_url: string
-          status?: string
-          updated_at?: string
+          is_top?: boolean
+          itinerary?: string | null
+          itinerary_intro?: string | null
+          itinerary_tabs?: Json | null
+          language?: string | null
+          location?: string | null
+          max_guests?: number | null
+          name: string
+          photos?: string[] | null
+          price_per_night?: number | null
+          rating?: number | null
+          room_type?: string | null
+          updated_at?: string | null
+          videos?: string[] | null
         }
         Update: {
+          active?: boolean | null
+          amenities?: string[] | null
+          available_in?: string | null
+          banner_image?: string | null
+          bed_types?: string[] | null
+          boarding_location?: string | null
+          category?: string
+          checkin?: string | null
+          checkout?: string | null
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          extras?: Json | null
+          full_description?: string | null
           id?: string
-          instance?: string
-          server_url?: string
-          status?: string
-          updated_at?: string
+          is_top?: boolean
+          itinerary?: string | null
+          itinerary_intro?: string | null
+          itinerary_tabs?: Json | null
+          language?: string | null
+          location?: string | null
+          max_guests?: number | null
+          name?: string
+          photos?: string[] | null
+          price_per_night?: number | null
+          rating?: number | null
+          room_type?: string | null
+          updated_at?: string | null
+          videos?: string[] | null
         }
         Relationships: []
       }
-      crm_flows: {
+      pages: {
         Row: {
-          data: NonNullable<Json>
-          id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          data: NonNullable<Json>
-          id: string
-          updated_at?: string
-        }
-        Update: {
-          data?: NonNullable<Json>
-          id?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      crm_tours: {
-        Row: {
-          data: NonNullable<Json>
-          id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          data: NonNullable<Json>
-          id: string
-          updated_at?: string
-        }
-        Update: {
-          data?: NonNullable<Json>
-          id?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      crm_webhook_receipts: {
-        Row: {
-          id: string
-          received_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          id: string
-          received_at?: string
-        }
-        Update: {
-          id?: string
-          received_at?: string
-        }
-        Relationships: []
-      }
-      team_invitations: {
-        Row: {
-          accepted_at: string | null
+          active: boolean
+          blocks: NonNullable<Json>
           created_at: string
-          email: string
+          display_order: number
           id: string
-          invited_by: string
-          role: Database["public"]["Enums"]["app_role"]
-          status: string
+          slug: string
+          title: string
+          title_en: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
-          accepted_at?: string | null
+          active?: boolean
+          blocks?: NonNullable<Json>
           created_at?: string
-          email: string
+          display_order?: number
           id?: string
-          invited_by: string
-          role: Database["public"]["Enums"]["app_role"]
-          status?: string
+          slug: string
+          title: string
+          title_en?: string | null
+          updated_at?: string
         }
         Update: {
-          accepted_at?: string | null
+          active?: boolean
+          blocks?: NonNullable<Json>
           created_at?: string
-          email?: string
+          display_order?: number
           id?: string
-          invited_by?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          status?: string
+          slug?: string
+          title?: string
+          title_en?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
-      team_members: {
+      partner_categories: {
+        Row: {
+          created_at: string
+          display_order: number
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_order?: number
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      partner_commissions: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          description: string
+          entry_date: string
+          entry_type: string
+          id: string
+          partner_id: string
+          reservation_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          entry_date?: string
+          entry_type?: string
+          id?: string
+          partner_id: string
+          reservation_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          entry_date?: string
+          entry_type?: string
+          id?: string
+          partner_id?: string
+          reservation_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_commissions_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_commissions_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_withdrawals: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          notes: string | null
+          partner_id: string
+          requested_by: string | null
+          resolved_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          notes?: string | null
+          partner_id: string
+          requested_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          notes?: string | null
+          partner_id?: string
+          requested_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_withdrawals_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partners: {
+        Row: {
+          address: string | null
+          category: string | null
+          commission: number | null
+          contact: string | null
+          created_at: string | null
+          description: string | null
+          display_order: number
+          email: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          notes: string | null
+          opening_hours: string | null
+          phone: string | null
+          photos: string[] | null
+          since: string | null
+          status: string | null
+          type: string | null
+          updated_at: string | null
+          user_id: string | null
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          category?: string | null
+          commission?: number | null
+          contact?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          notes?: string | null
+          opening_hours?: string | null
+          phone?: string | null
+          photos?: string[] | null
+          since?: string | null
+          status?: string | null
+          type?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          category?: string | null
+          commission?: number | null
+          contact?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          notes?: string | null
+          opening_hours?: string | null
+          phone?: string | null
+          photos?: string[] | null
+          since?: string | null
+          status?: string | null
+          type?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          address: string | null
+          avatar_url: string | null
+          cpf: string | null
+          created_at: string | null
+          credits: number | null
+          email: string | null
+          full_name: string | null
+          id: string
+          last_trip: string | null
+          notes: string | null
+          phone: string | null
+          preferences: string[] | null
+          status: string | null
+          total_spent: number | null
+          total_trips: number | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          avatar_url?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          credits?: number | null
+          email?: string | null
+          full_name?: string | null
+          id: string
+          last_trip?: string | null
+          notes?: string | null
+          phone?: string | null
+          preferences?: string[] | null
+          status?: string | null
+          total_spent?: number | null
+          total_trips?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          address?: string | null
+          avatar_url?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          credits?: number | null
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          last_trip?: string | null
+          notes?: string | null
+          phone?: string | null
+          preferences?: string[] | null
+          status?: string | null
+          total_spent?: number | null
+          total_trips?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      reservation_history: {
+        Row: {
+          action: string
+          changed_at: string
+          changed_by_name: string | null
+          changed_by_type: string
+          changed_by_user_id: string | null
+          changes: NonNullable<Json>
+          id: string
+          note: string | null
+          reservation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          changed_at?: string
+          changed_by_name?: string | null
+          changed_by_type?: string
+          changed_by_user_id?: string | null
+          changes?: NonNullable<Json>
+          id?: string
+          note?: string | null
+          reservation_id: string
+        }
+        Update: {
+          action?: string
+          changed_at?: string
+          changed_by_name?: string | null
+          changed_by_type?: string
+          changed_by_user_id?: string | null
+          changes?: NonNullable<Json>
+          id?: string
+          note?: string | null
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_history_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reservation_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          notes: string | null
+          paid_at: string
+          reservation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          notes?: string | null
+          paid_at?: string
+          reservation_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          notes?: string | null
+          paid_at?: string
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_payments_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reservations: {
+        Row: {
+          adults: number | null
+          agency_name: string | null
+          amount: number | null
+          amount_paid: number | null
+          check_out: string | null
+          children: number | null
+          children_free: number | null
+          color: string | null
+          created_at: string | null
+          created_by_name: string | null
+          created_by_type: string | null
+          created_by_user_id: string | null
+          customer_id: string | null
+          date: string
+          days_chosen: number | null
+          discount: number | null
+          extras: Json | null
+          google_event_id: string | null
+          guests: number | null
+          hide_from_search: boolean
+          id: string
+          installments: number | null
+          is_private: boolean
+          lodging_id: string | null
+          notes: string | null
+          payment_method: string | null
+          reservation_type: string | null
+          service_name: string | null
+          service_type: string | null
+          source: string | null
+          status: string | null
+          time: string | null
+          tour_id: string | null
+          transfer_info: Json | null
+          unit_price: number | null
+          updated_at: string | null
+          vessel_chosen: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          adults?: number | null
+          agency_name?: string | null
+          amount?: number | null
+          amount_paid?: number | null
+          check_out?: string | null
+          children?: number | null
+          children_free?: number | null
+          color?: string | null
+          created_at?: string | null
+          created_by_name?: string | null
+          created_by_type?: string | null
+          created_by_user_id?: string | null
+          customer_id?: string | null
+          date: string
+          days_chosen?: number | null
+          discount?: number | null
+          extras?: Json | null
+          google_event_id?: string | null
+          guests?: number | null
+          hide_from_search?: boolean
+          id?: string
+          installments?: number | null
+          is_private?: boolean
+          lodging_id?: string | null
+          notes?: string | null
+          payment_method?: string | null
+          reservation_type?: string | null
+          service_name?: string | null
+          service_type?: string | null
+          source?: string | null
+          status?: string | null
+          time?: string | null
+          tour_id?: string | null
+          transfer_info?: Json | null
+          unit_price?: number | null
+          updated_at?: string | null
+          vessel_chosen?: string | null
+        }
+        Update: {
+          adults?: number | null
+          agency_name?: string | null
+          amount?: number | null
+          amount_paid?: number | null
+          check_out?: string | null
+          children?: number | null
+          children_free?: number | null
+          color?: string | null
+          created_at?: string | null
+          created_by_name?: string | null
+          created_by_type?: string | null
+          created_by_user_id?: string | null
+          customer_id?: string | null
+          date?: string
+          days_chosen?: number | null
+          discount?: number | null
+          extras?: Json | null
+          google_event_id?: string | null
+          guests?: number | null
+          hide_from_search?: boolean
+          id?: string
+          installments?: number | null
+          is_private?: boolean
+          lodging_id?: string | null
+          notes?: string | null
+          payment_method?: string | null
+          reservation_type?: string | null
+          service_name?: string | null
+          service_type?: string | null
+          source?: string | null
+          status?: string | null
+          time?: string | null
+          tour_id?: string | null
+          transfer_info?: Json | null
+          unit_price?: number | null
+          updated_at?: string | null
+          vessel_chosen?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_lodging_id_fkey"
+            columns: ["lodging_id"]
+            isOneToOne: false
+            referencedRelation: "lodgings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_settings: {
+        Row: {
+          created_at: string | null
+          id: string
+          key: string
+          updated_at: string | null
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          key: string
+          updated_at?: string | null
+          value?: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          key?: string
+          updated_at?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
+      team_invites: {
         Row: {
           created_at: string
           email: string
           id: string
           invited_by: string | null
+          name: string
+          role: Database["public"]["Enums"]["app_role"]
           status: string
-          user_id: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -254,18 +784,215 @@ export type Database = {
           email: string
           id?: string
           invited_by?: string | null
+          name: string
+          role?: Database["public"]["Enums"]["app_role"]
           status?: string
-          user_id: string
+          updated_at?: string
         }
         Update: {
           created_at?: string
           email?: string
           id?: string
           invited_by?: string | null
+          name?: string
+          role?: Database["public"]["Enums"]["app_role"]
           status?: string
-          user_id?: string
+          updated_at?: string
         }
         Relationships: []
+      }
+      tours: {
+        Row: {
+          active: boolean | null
+          attractions: string[]
+          available_in: string | null
+          boarding_location: string | null
+          category: string | null
+          checkin: string | null
+          checkout: string | null
+          color: string | null
+          created_at: string | null
+          description: string | null
+          description_en: string | null
+          display_order: number | null
+          duration: string | null
+          extras: Json | null
+          full_description: string | null
+          full_description_en: string | null
+          id: string
+          image_url: string | null
+          is_top: boolean
+          itinerary: string | null
+          language: string | null
+          location: string | null
+          mode: string | null
+          name: string
+          name_en: string | null
+          photos: string[] | null
+          price: number | null
+          rating: number | null
+          section_order: Json | null
+          slug: string | null
+          updated_at: string | null
+          vessels: Json | null
+          videos: string[] | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean | null
+          attractions?: string[]
+          available_in?: string | null
+          boarding_location?: string | null
+          category?: string | null
+          checkin?: string | null
+          checkout?: string | null
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          description_en?: string | null
+          display_order?: number | null
+          duration?: string | null
+          extras?: Json | null
+          full_description?: string | null
+          full_description_en?: string | null
+          id?: string
+          image_url?: string | null
+          is_top?: boolean
+          itinerary?: string | null
+          language?: string | null
+          location?: string | null
+          mode?: string | null
+          name: string
+          name_en?: string | null
+          photos?: string[] | null
+          price?: number | null
+          rating?: number | null
+          section_order?: Json | null
+          slug?: string | null
+          updated_at?: string | null
+          vessels?: Json | null
+          videos?: string[] | null
+        }
+        Update: {
+          active?: boolean | null
+          attractions?: string[]
+          available_in?: string | null
+          boarding_location?: string | null
+          category?: string | null
+          checkin?: string | null
+          checkout?: string | null
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          description_en?: string | null
+          display_order?: number | null
+          duration?: string | null
+          extras?: Json | null
+          full_description?: string | null
+          full_description_en?: string | null
+          id?: string
+          image_url?: string | null
+          is_top?: boolean
+          itinerary?: string | null
+          language?: string | null
+          location?: string | null
+          mode?: string | null
+          name?: string
+          name_en?: string | null
+          photos?: string[] | null
+          price?: number | null
+          rating?: number | null
+          section_order?: Json | null
+          slug?: string | null
+          updated_at?: string | null
+          vessels?: Json | null
+          videos?: string[] | null
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          category: string | null
+          created_at: string | null
+          date: string
+          description: string
+          id: string
+          reservation_id: string | null
+          status: string | null
+          tour_name: string | null
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string | null
+          created_at?: string | null
+          date: string
+          description: string
+          id?: string
+          reservation_id?: string | null
+          status?: string | null
+          tour_name?: string | null
+          type: string
+        }
+        Update: {
+          amount?: number
+          category?: string | null
+          created_at?: string | null
+          date?: string
+          description?: string
+          id?: string
+          reservation_id?: string | null
+          status?: string | null
+          tour_name?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_payment_methods: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_default: boolean | null
+          label: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_default?: boolean | null
+          label: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_default?: boolean | null
+          label?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_payment_methods_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -291,21 +1018,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      crm_ai_configured: { Args: Record<PropertyKey, never>; Returns: boolean }
-      crm_append_message: {
-        Args: {
-          _message: Json
-          _name: string
-          _phone: string
-          _receipt_id?: string
-        }
+      admin_update_partner: {
+        Args: { p_changes: Json; p_partner_id: string }
         Returns: Json
       }
-      crm_is_active_member: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
+      find_email_by_phone: { Args: { _digits: string }; Returns: string }
+      generate_unique_tour_slug: {
+        Args: { _base: string; _id: string }
+        Returns: string
       }
-      crm_patch_customer: { Args: { _id: string; _patch: Json }; Returns: Json }
+      get_reservation_payment_view: {
+        Args: { p_id: string }
+        Returns: {
+          amount: number
+          amount_paid: number
+          client_email: string
+          client_name: string
+          customer_id: string
+          date: string
+          extras: Json
+          guests: number
+          id: string
+          paid_sum: number
+          service_name: string
+          status: string
+          time: string
+          tour_id: string
+          tour_image: string
+        }[]
+      }
+      get_tour_availability: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          date: string
+          is_private: boolean
+          time: string
+          total_guests: number
+          tour_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -313,10 +1064,11 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_team_member: { Args: Record<PropertyKey, never>; Returns: boolean }
+      phone_exists: { Args: { _digits: string }; Returns: boolean }
+      slugify: { Args: { _txt: string }; Returns: string }
     }
     Enums: {
-      app_role: "admin" | "gerente" | "atendente"
+      app_role: "admin" | "user" | "partner" | "comercial"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -444,7 +1196,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "gerente", "atendente"],
+      app_role: ["admin", "user", "partner", "comercial"],
     },
   },
 } as const
