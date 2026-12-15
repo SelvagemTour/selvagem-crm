@@ -5,7 +5,7 @@ export interface Purchase { id: string; tourId: string; date: string; value: num
 export interface Customer {
   id: string; name: string; phone: string; email?: string | undefined; city?: string | undefined; createdAt: number;
   tags: string[]; aiTags?: string[] | undefined; manualTags?: string[] | undefined; summary: string; interestTourId?: string | undefined; lastInteraction: number;
-  buffer: Msg[]; purchases: Purchase[]; unread: number;
+  buffer: Msg[]; purchases: Purchase[]; unread: number; totalSales?: number; reservationCount?: number;
   pendingPayment?: { value: number; method: "PIX" | "Link"; expiresAt: number; tourId: string } | undefined;
 }
 export type TriggerType = "tag_aplicada" | "sem_resposta" | "pagamento_pendente" | "mensagem_recebida";

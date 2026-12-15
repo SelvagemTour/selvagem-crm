@@ -1,4 +1,5 @@
 import type { Customer } from "./types";
+import { customerReservationCount, customerTotalSales } from "./reservation-sales";
 
 export type SalesStage = "novo" | "interessado" | "pagamento" | "fechado";
 
@@ -10,6 +11,7 @@ export const FUNNEL_STAGES: { id: SalesStage; label: string; shortLabel: string;
 ];
 
 export function getSalesStage(customer: Customer): SalesStage {
+  if (customerReservationCount(customer) > 0) return "fechado";
   if (customer.tags.includes("fechado")) return "fechado";
   if (customer.tags.includes("aguardando pagamento")) return "pagamento";
   if (customer.tags.some((tag) => tag.startsWith("interesse:"))) return "interessado";
@@ -25,6 +27,7 @@ export function tagsForSalesStage(tags: string[], stage: SalesStage): string[] {
 }
 
 export function customerStageValue(customer: Customer): number {
+  if (customerReservationCount(customer) > 0) return customerTotalSales(customer);
   if (customer.pendingPayment) return customer.pendingPayment.value;
   const latestPurchase = customer.purchases.at(-1);
   return latestPurchase?.value ?? 0;

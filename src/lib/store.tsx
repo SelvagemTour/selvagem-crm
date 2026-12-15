@@ -19,7 +19,7 @@ const Ctx=createContext<Store|null>(null);
 export function StoreProvider({children}:{children:ReactNode}) {
  const {data}=useSuspenseQuery(crmQueryOptions);const queryClient=useQueryClient();
  const patch=useServerFn(patchCustomer);const send=useServerFn(sendCrmMessage);const create=useServerFn(createConversation);const save=useServerFn(saveCrmFlow);const remove=useServerFn(deleteCrmFlow);
- const replaceCustomer=useCallback((c:Customer)=>queryClient.setQueryData(crmQueryOptions.queryKey,(old:typeof data|undefined)=>old?{...old,customers:old.customers.some(x=>x.id===c.id)?old.customers.map(x=>x.id===c.id?c:x):[c,...old.customers]}:old),[queryClient]);
+ const replaceCustomer=useCallback((c:Customer)=>queryClient.setQueryData(crmQueryOptions.queryKey,(old:typeof data|undefined)=>old?{...old,customers:old.customers.some(x=>x.id===c.id)?old.customers.map(x=>x.id===c.id?{...c,purchases:x.purchases,...(x.totalSales !== undefined ? {totalSales:x.totalSales} : {}),...(x.reservationCount !== undefined ? {reservationCount:x.reservationCount} : {})}:x):[c,...old.customers]}:old),[queryClient]);
  const report=(error:unknown)=>toast.error(error instanceof Error?error.message:'Não foi possível salvar.');
  const update=useCallback((id:string,params:{tags?:string[];unread?:0})=>{void patch({data:{id,...params}}).then(replaceCustomer).catch(report);},[patch,replaceCustomer]);
  const store:Store=useMemo(()=>({

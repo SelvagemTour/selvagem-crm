@@ -1,5 +1,6 @@
 import { aiResultSchema, applyAiResult, buildMessages } from "./ai-summary";
-import { customerSchema, tourSchema } from "./crm-schemas";
+import { customerSchema } from "./crm-schemas";
+import { loadCrmCatalog } from "./crm-catalog.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import type { Customer, Tour } from "./types";
@@ -31,8 +32,7 @@ export async function refreshCustomerSummary(supabaseAdmin: SupabaseClient<Datab
   try {
     const { decrypt } = await import("./evolution.server");
     const customer = customerSchema.parse(customerData) as Customer;
-    const { data: tourRows } = await supabaseAdmin.from("crm_tours").select("data").limit(200);
-    const tours = ((tourRows ?? []) as { data: unknown }[]).flatMap((r) => { const p = tourSchema.safeParse(r.data); return p.success ? [p.data as Tour] : []; });
+    const tours = await loadCrmCatalog(supabaseAdmin);
     const result = await callOpenAi(await decrypt(keyRow.encrypted_openai_key, secret), settings.model, customer, tours);
     const patch = applyAiResult(customer, tours, result);
     const { data: applied, error } = await supabaseAdmin.rpc("crm_apply_ai_result", { _id: customer.id, _expected_message_id: customer.buffer.at(-1)?.id ?? "", _patch: JSON.parse(JSON.stringify(patch)) as Json });

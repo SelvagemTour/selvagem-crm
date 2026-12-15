@@ -5,22 +5,44 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { customerSchema, flowSchema, tourSchema } from './crm-schemas';
 import type { Customer, Flow, Tour, DispatchLog } from './types';
 import type { Json } from '@/integrations/supabase/types';
+import { withReservationSales } from './reservation-sales';
 const json=(value:unknown):NonNullable<Json>=>JSON.parse(JSON.stringify(value));
 export const getCrm = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data:allowed,error:accessError}=await context.supabase.rpc('crm_is_member');
   if(accessError||!allowed)throw new Error('Sua conta não tem acesso ao CRM. Solicite um convite ao administrador.');
+  const { loadCrmCatalog } = await import('./crm-catalog.server');
   const results=await Promise.all([
     context.supabase.from('crm_customers').select('id,data').order('updated_at',{ascending:false}).limit(500),
-    context.supabase.from('crm_tours').select('data').order('id').limit(500),
     context.supabase.from('crm_flows').select('data').order('updated_at',{ascending:false}).limit(500),
     context.supabase.from('crm_dispatch_logs').select('data').order('created_at',{ascending:false}).limit(200),
     context.supabase.from('crm_evolution_settings').select('server_url,instance,status').eq('id','primary').maybeSingle(),
   ]);
   if(results.some(r=>r.error)) throw new Error('Não foi possível carregar seus dados. Tente novamente.');
-  const [cs,ts,fs,ls,es]=results;
+  const [cs,fs,ls,es]=results;
+  const customers = cs?.data?.map(r=>customerSchema.parse({...r.data as object,id:r.id})) ?? [];
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const [tours, sales] = await Promise.all([
+    loadCrmCatalog(supabaseAdmin),
+    supabaseAdmin.rpc('crm_reservation_sales', { _customer_ids: customers.map(c => c.id) }),
+  ]);
+  if (sales.error) throw new Error('Não foi possível consultar as vendas dos clientes. Tente novamente.');
+  const salesById = new Map((sales.data ?? []).map(row => [row.customer_id, {
+    ...row, purchases: customerSchema.shape.purchases.parse(row.purchases), total_sales: Number(row.total_sales), reservation_count: Number(row.reservation_count),
+  }]));
   const e=es?.data;
-  return { customers:cs?.data?.map(r=>customerSchema.parse({...r.data as object,id:r.id}))??[], tours:ts?.data?.map(r=>tourSchema.parse(r.data))??[],flows:fs?.data?.map(r=>flowSchema.parse(r.data))??[],logs:(ls?.data?.map(r=>r.data)??[]) as unknown as DispatchLog[], evolution:{url:e?.server_url??'',instance:e?.instance??'',apiKey:'',status:(e?.status??'desconectado') as 'conectado'|'desconectado'|'aguardando_qr',webhookUrl:'/api/public/evolution/webhook'} };
+  return { customers: customers.map(c => withReservationSales(c, salesById.get(c.id))), tours, flows:fs?.data?.map(r=>flowSchema.parse(r.data))??[],logs:(ls?.data?.map(r=>r.data)??[]) as unknown as DispatchLog[], evolution:{url:e?.server_url??'',instance:e?.instance??'',apiKey:'',status:(e?.status??'desconectado') as 'conectado'|'desconectado'|'aguardando_qr',webhookUrl:'/api/public/evolution/webhook'} };
 });
+export const deleteCrmCustomer = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(v => z.object({ id: z.string().min(1).max(100) }).parse(v))
+  .handler(async ({ context, data }) => {
+    const { data: allowed, error: accessError } = await context.supabase.rpc('crm_is_member');
+    if (accessError || !allowed) throw new Error('Sua conta não tem acesso ao CRM.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: deleted, error } = await supabaseAdmin.rpc('crm_delete_customer', { _id: data.id, _mode: 'customer' });
+    if (error) throw new Error('Não foi possível excluir o cliente e a conversa. Tente novamente.');
+    if (!deleted) throw new Error('Este cliente já foi excluído. Atualize a página.');
+    return { ok: true };
+  });
 export const crmQueryOptions=queryOptions({queryKey:['crm'],queryFn:()=>getCrm(),staleTime:3000,refetchInterval:5000});
 export const patchCustomer=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((v)=>z.object({id:z.string().max(100),tags:z.array(z.string().max(100)).max(100).optional(),unread:z.literal(0).optional()}).parse(v)).handler(async({context,data})=>{
  const {id,...patch}=data;
