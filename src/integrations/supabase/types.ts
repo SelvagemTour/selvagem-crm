@@ -172,6 +172,76 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_automation_jobs: {
+        Row: {
+          claim_token: string | null
+          created_at: string
+          customer_id: string
+          due_at: string
+          event_key: string
+          expected_message_id: string | null
+          flow_id: string
+          flow_snapshot: NonNullable<Json>
+          id: string
+          last_error: string | null
+          lease_until: string | null
+          provider_message_id: string | null
+          status: string
+          step_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          claim_token?: string | null
+          created_at?: string
+          customer_id: string
+          due_at?: string
+          event_key: string
+          expected_message_id?: string | null
+          flow_id: string
+          flow_snapshot: NonNullable<Json>
+          id?: string
+          last_error?: string | null
+          lease_until?: string | null
+          provider_message_id?: string | null
+          status?: string
+          step_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          claim_token?: string | null
+          created_at?: string
+          customer_id?: string
+          due_at?: string
+          event_key?: string
+          expected_message_id?: string | null
+          flow_id?: string
+          flow_snapshot?: NonNullable<Json>
+          id?: string
+          last_error?: string | null
+          lease_until?: string | null
+          provider_message_id?: string | null
+          status?: string
+          step_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_automation_jobs_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "crm_customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_automation_jobs_flow_id_fkey"
+            columns: ["flow_id"]
+            isOneToOne: false
+            referencedRelation: "crm_flows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_customers: {
         Row: {
           created_at: string
@@ -1325,8 +1395,48 @@ export type Database = {
         Args: { _expected_message_id: string; _id: string; _patch: Json }
         Returns: boolean
       }
+      crm_claim_automation: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          claim_token: string | null
+          created_at: string
+          customer_id: string
+          due_at: string
+          event_key: string
+          expected_message_id: string | null
+          flow_id: string
+          flow_snapshot: NonNullable<Json>
+          id: string
+          last_error: string | null
+          lease_until: string | null
+          provider_message_id: string | null
+          status: string
+          step_id: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "crm_automation_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       crm_delete_customer: {
         Args: { _id: string; _mode: string }
+        Returns: boolean
+      }
+      crm_finish_automation: {
+        Args: {
+          _due_at: string
+          _error?: string
+          _id: string
+          _log?: Json
+          _next_step: string
+          _provider_id?: string
+          _status: string
+          _tags?: Json
+          _token: string
+        }
         Returns: boolean
       }
       crm_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }

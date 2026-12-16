@@ -28,4 +28,4 @@
 - [ ] Carregar contatos e fluxos salvos em simulação isolada.
 - [ ] Validar testes e compilação.
 - [ ] Implementar fila persistente e executor de automações reais, ativadas explicitamente.
-- [ ] Conectar agendador externo (aguarda configuração e intervalo do usuário).
+- [ ] Conectar agendador externo (duas verificações diárias; aguarda configuração na hospedagem).
