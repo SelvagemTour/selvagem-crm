@@ -1,3 +1,5 @@
+import { DeleteCustomer } from "@/components/app/DeleteCustomer";
+import { useNavigate } from "@tanstack/react-router";
 import { crmQueryOptions } from "@/lib/crm.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Phone, Mail, MapPin, Sparkles } from "lucide-react";
@@ -13,6 +15,7 @@ export const Route = createFileRoute("/_authenticated/clientes/$id")({
 });
 function Perfil() {
   const { id } = Route.useParams();
+  const navigate = useNavigate();
   const { customers, tours, logs } = useStore();
   const c = customers.find((x) => x.id === id);
   if (!c) return <div className="p-8">Cliente não encontrado. <Link to="/clientes" className="text-primary">Voltar</Link></div>;
@@ -20,7 +23,7 @@ function Perfil() {
   const st = { realizado: "bg-success/15 text-success", agendado: "bg-primary/10 text-primary", pendente: "bg-warning/25" };
   return (
     <div>
-      <PageHeader title={c.name} subtitle={`Cliente desde ${new Date(c.createdAt).toLocaleDateString("pt-BR")}`} actions={<Button asChild><Link to="/atendimento" search={{ c: c.id }}>Abrir conversa</Link></Button>} />
+      <PageHeader title={c.name} subtitle={`Cliente desde ${new Date(c.createdAt).toLocaleDateString("pt-BR")}`} actions={<div className="flex gap-2"><DeleteCustomer id={c.id} name={c.name} onDeleted={() => void navigate({ to: "/clientes" })} /><Button asChild><Link to="/atendimento" search={{ c: c.id }}>Abrir conversa</Link></Button></div>} />
       <div className="grid gap-6 p-8 lg:grid-cols-[320px_1fr]">
         <div className="space-y-4">
           <Card className="space-y-2 p-5 text-sm">

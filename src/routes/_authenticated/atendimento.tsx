@@ -1,3 +1,4 @@
+import { DeleteCustomer } from "@/components/app/DeleteCustomer";
 import { crmQueryOptions } from "@/lib/crm.functions";
 import { aiSettingsQueryOptions } from "@/lib/ai.functions";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -25,8 +26,8 @@ function Atendimento() {
   const { customers, setTags, markRead, tours } = useStore();
   const { data: ai } = useSuspenseQuery(aiSettingsQueryOptions);
   const { c: sel } = Route.useSearch();
-  const list = [...customers].sort((a, b) => b.lastInteraction - a.lastInteraction);
-  const active = customers.find((c) => c.id === sel) ?? list[0];
+  const list = customers.filter(c => c.buffer.length > 0 || c.summary).sort((a, b) => b.lastInteraction - a.lastInteraction);
+  const active = list.find((c) => c.id === sel) ?? list[0];
   const [newTag, setNewTag] = useState("");
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { if (active?.unread) markRead(active.id); end.current?.scrollIntoView(); }, [active?.id, active?.buffer.at(-1)?.id, active?.unread]);
@@ -49,7 +50,7 @@ function Atendimento() {
       <div className="flex min-h-0 min-w-0 flex-col">
         <div className="border-b bg-card px-6 py-4">
           <div className="flex items-center justify-between"><div><div className="font-semibold">{active.name}</div><div className="text-xs text-muted-foreground">+{active.phone}</div></div>
-            <Link to="/clientes/$id" params={{ id: active.id }} className="text-sm text-primary hover:underline">Ver perfil</Link></div>
+            <div className="flex flex-wrap gap-2"><Link to="/clientes/$id" params={{ id: active.id }} className="text-sm text-primary hover:underline">Ver perfil</Link><DeleteCustomer id={active.id} name={active.name} conversation /></div></div>
           <div className="mt-3 flex gap-3 rounded-lg bg-primary/8 p-3 ring-1 ring-primary/20">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <div className="text-sm"><span className="font-medium text-primary">Resumo acumulado · </span>{active.summary || (ai.enabled ? "Aguardando o primeiro resumo da IA." : "Configure a OpenAI para gerar resumos.")}</div>

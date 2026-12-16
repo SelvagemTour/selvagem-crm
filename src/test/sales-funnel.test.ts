@@ -4,7 +4,7 @@ import { customers } from "./fixtures/mock-data";
 
 describe("funil de vendas", () => {
   it("mantém Mariana em aguardando pagamento mesmo com tag de interesse", () => {
-    expect(getSalesStage(customers[0]!)).toBe("pagamento");
+    expect(getSalesStage({ ...customers[0]!, purchases: [], reservationCount: 0 })).toBe("pagamento");
   });
 
   it("move um interessado para fechado removendo a cobrança pendente da etapa", () => {
@@ -20,6 +20,11 @@ describe("funil de vendas", () => {
   });
 
   it("usa o valor pendente de R$ 560 da Mariana no funil", () => {
-    expect(customerStageValue(customers[0]!)).toBe(560);
+    expect(customerStageValue({ ...customers[0]!, purchases: [], reservationCount: 0 })).toBe(560);
+  });
+  it("prioriza vendas confirmadas sobre cobrança pendente", () => {
+    const customer = { ...customers[0]!, totalSales: 300, reservationCount: 1 };
+    expect(getSalesStage(customer)).toBe("fechado");
+    expect(customerStageValue(customer)).toBe(300);
   });
 });

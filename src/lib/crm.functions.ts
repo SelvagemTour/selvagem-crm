@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { customerSchema, flowSchema, tourSchema } from './crm-schemas';
 import type { Customer, Flow, Tour, DispatchLog } from './types';
 import type { Json } from '@/integrations/supabase/types';
+import { validateFlowActivation } from './flow-validation';
 import { withReservationSales } from './reservation-sales';
 const json=(value:unknown):NonNullable<Json>=>JSON.parse(JSON.stringify(value));
 export const getCrm = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
@@ -33,13 +34,13 @@ export const getCrm = createServerFn({method:'GET'}).middleware([requireSupabase
   return { customers: customers.map(c => withReservationSales(c, salesById.get(c.id))), tours, flows:fs?.data?.map(r=>flowSchema.parse(r.data))??[],logs:(ls?.data?.map(r=>r.data)??[]) as unknown as DispatchLog[], evolution:{url:e?.server_url??'',instance:e?.instance??'',apiKey:'',status:(e?.status??'desconectado') as 'conectado'|'desconectado'|'aguardando_qr',webhookUrl:'/api/public/evolution/webhook'} };
 });
 export const deleteCrmCustomer = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(v => z.object({ id: z.string().min(1).max(100) }).parse(v))
+  .inputValidator(v => z.object({ id: z.string().min(1).max(100), mode: z.enum(['conversation','customer']).default('customer') }).parse(v))
   .handler(async ({ context, data }) => {
     const { data: allowed, error: accessError } = await context.supabase.rpc('crm_is_member');
     if (accessError || !allowed) throw new Error('Sua conta não tem acesso ao CRM.');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { data: deleted, error } = await supabaseAdmin.rpc('crm_delete_customer', { _id: data.id, _mode: 'customer' });
-    if (error) throw new Error('Não foi possível excluir o cliente e a conversa. Tente novamente.');
+    const { data: deleted, error } = await supabaseAdmin.rpc('crm_delete_customer', { _id: data.id, _mode: data.mode });
+    if (error) throw new Error('Não foi possível excluir. Tente novamente.');
     if (!deleted) throw new Error('Este cliente já foi excluído. Atualize a página.');
     return { ok: true };
   });
@@ -51,6 +52,7 @@ export const patchCustomer=createServerFn({method:'POST'}).middleware([requireSu
  return customerSchema.parse(customer);
 });
 export const saveCrmFlow=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>flowSchema.parse(v)).handler(async({context,data})=>{
+ validateFlowActivation(data);
  const {error}=await context.supabase.from('crm_flows').upsert({id:data.id,data:json(data),updated_at:new Date().toISOString()});
  if(error) throw new Error('Não foi possível salvar o fluxo.');return data as Flow;
 });

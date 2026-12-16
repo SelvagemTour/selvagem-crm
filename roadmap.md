@@ -21,3 +21,11 @@
 - [ ] Cruzar reservas confirmadas por telefone e somar vendas no CRM.
 - [ ] Usar catálogo oficial e mostrar passeio abaixo das tags.
 - [ ] Validar permissões, testes e telas; salvar alterações.
+
+# Solicitação atual
+- [ ] Separar exclusão de conversa e cliente com confirmação.
+- [ ] Salvamento explícito e ativação de fluxos com confirmação de persistência.
+- [ ] Carregar contatos e fluxos salvos em simulação isolada.
+- [ ] Validar testes e compilação.
+- [ ] Implementar fila persistente e executor de automações reais, ativadas explicitamente.
+- [ ] Conectar agendador externo (aguarda configuração e intervalo do usuário).

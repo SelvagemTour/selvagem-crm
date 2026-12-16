@@ -12,7 +12,7 @@ interface Store {
  setTags:(id:string,tags:string[])=>void;markRead:(id:string)=>void;
  createPayment:(id:string,method:'PIX'|'Link',minutes:number)=>void;
  triggerEvent:(id:string,type:TriggerType,value?:string)=>number;
- saveFlow:(flow:Flow)=>void;deleteFlow:(id:string)=>void;
+ saveFlow:(flow:Flow)=>Promise<Flow>;deleteFlow:(id:string)=>Promise<void>;
  setEvolution:(config:Partial<EvolutionConfig>)=>void;
 }
 const Ctx=createContext<Store|null>(null);
@@ -30,8 +30,8 @@ export function StoreProvider({children}:{children:ReactNode}) {
   setTags:(id,tags)=>update(id,{tags}),markRead:(id)=>update(id,{unread:0}),
   createPayment:()=>toast.error('Cobrança real ainda não configurada. Nenhum PIX ou link foi gerado.'),
   triggerEvent:()=>{toast('Execute testes de mensagens no Simulador. As automações reais ainda não estão ativadas.');return 0;},
-  saveFlow:(flow)=>{queryClient.setQueryData(crmQueryOptions.queryKey,{...data,flows:data.flows.some(f=>f.id===flow.id)?data.flows.map(f=>f.id===flow.id?flow:f):[...data.flows,flow]});void save({data:flow}).catch(report);},
-  deleteFlow:(id)=>{void remove({data:id}).then(()=>queryClient.invalidateQueries({queryKey:crmQueryOptions.queryKey})).catch(report);},
+  saveFlow:async(flow)=>{const saved=await save({data:flow});await queryClient.invalidateQueries({queryKey:crmQueryOptions.queryKey});return saved;},
+  deleteFlow:async(id)=>{await remove({data:id});await queryClient.invalidateQueries({queryKey:crmQueryOptions.queryKey});},
   setEvolution:()=>{void queryClient.invalidateQueries({queryKey:crmQueryOptions.queryKey});},
  }),[data,create,send,save,remove,update,replaceCustomer,queryClient]);
  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
