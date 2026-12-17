@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, type DragEvent } from "react";
 import { ArrowRight, Clock, GripVertical, MapPin, MessageCircle, Search, TrendingUp, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { DeleteAllCustomers, DeleteCustomer } from "@/components/app/DeleteCustomer";
 import { PageHeader, TagBadge } from "@/components/app/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,7 +78,7 @@ function Funil() {
       <PageHeader
         title="Funil de vendas"
         subtitle="Visualize oportunidades, valores e próximos passos em uma única tela."
-        actions={<Button asChild><Link to="/atendimento">Abrir atendimento<ArrowRight className="ml-2 h-4 w-4" /></Link></Button>}
+        actions={<div className="flex flex-wrap gap-2"><DeleteAllCustomers count={customers.length} /><Button asChild><Link to="/atendimento">Abrir atendimento<ArrowRight className="ml-2 h-4 w-4" /></Link></Button></div>}
       />
       <div className="space-y-6 p-4 lg:p-8">
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo do funil">
@@ -151,7 +152,7 @@ function FunnelCard({ customer, dragging, onDragStart, onDragEnd, onMove }: { cu
   const tour = tours.find((item) => item.id === (customer.pendingPayment?.tourId ?? customer.interestTourId));
   return (
     <article draggable onDragStart={onDragStart} onDragEnd={onDragEnd} className={`rounded-xl border bg-card p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${dragging ? "opacity-40" : ""}`}>
-      <div className="flex items-start gap-2"><GripVertical className="mt-0.5 h-4 w-4 shrink-0 cursor-grab text-muted-foreground" /><div className="min-w-0 flex-1"><Link to="/clientes/$id" params={{ id: customer.id }} className="block truncate text-sm font-bold hover:underline">{customer.name}</Link><p className="mt-0.5 text-xs text-muted-foreground">+{customer.phone}</p></div><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{ago(customer.lastInteraction)}</span></div>
+      <div className="flex items-start gap-2"><GripVertical className="mt-0.5 h-4 w-4 shrink-0 cursor-grab text-muted-foreground" /><div className="min-w-0 flex-1"><Link to="/clientes/$id" params={{ id: customer.id }} className="block truncate text-sm font-bold hover:underline">{customer.name}</Link><p className="mt-0.5 text-xs text-muted-foreground">+{customer.phone}</p></div><div className="flex shrink-0 items-center gap-1"><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{ago(customer.lastInteraction)}</span><DeleteCustomer id={customer.id} name={customer.name} compact /></div></div>
       <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{customer.summary || "Novo contato aguardando qualificação."}</p>
       {tour && <div className="mt-3 flex items-center gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /><span className="truncate">{tour.name}</span></div>}
       <div className="mt-3 flex flex-wrap gap-1">{customer.tags.filter((tag) => tag !== "fechado" && tag !== "aguardando pagamento").slice(0, 2).map((tag) => <TagBadge key={tag} tag={tag} />)}</div>

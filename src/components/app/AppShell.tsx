@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { LayoutDashboard, MessagesSquare, Users, Workflow, PlugZap, FlaskConical, Compass, Search, KanbanSquare, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, Users, Workflow, Compass, Search, KanbanSquare, Settings, LogOut } from "lucide-react";
 import { StoreProvider, useStore } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -11,8 +11,6 @@ const nav = [
   { to: "/atendimento", label: "Monitor de conversas", icon: MessagesSquare },
   { to: "/clientes", label: "Clientes", icon: Users },
   { to: "/fluxos", label: "Automações", icon: Workflow },
-  { to: "/evolution", label: "Evolution API", icon: PlugZap },
-  { to: "/simulador", label: "Simulador", icon: FlaskConical },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {

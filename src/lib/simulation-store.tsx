@@ -2,14 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Tour } from "./types";
 
 import { analyze, pushBuffer } from "@/lib/ai-mock";
+import { automationAction, buildAutomationMessage } from "@/lib/automation";
 import { firstStepId, nextStepId } from "@/lib/flow-graph";
 import type { Customer, DispatchLog, EvolutionConfig, Flow, Msg, MsgFrom, TriggerType } from "@/lib/types";
-
-const fill = (t: string, c: Customer, tours: Tour[]) => {
-  const tour = tours.find((x) => x.id === (c.pendingPayment?.tourId ?? c.interestTourId));
-  return t.replaceAll("{nome}", c.name.split(" ")[0] ?? "").replaceAll("{passeio}", tour?.name ?? "passeio")
-    .replaceAll("{valor}", String(c.pendingPayment?.value ?? tour?.price ?? ""));
-};
 
 interface Store {
   tours: Tour[]; customers: Customer[]; flows: Flow[]; logs: DispatchLog[]; evolution: EvolutionConfig;
@@ -51,11 +46,9 @@ export function StoreProvider({ children, initialCustomers = [], initialFlows = 
         else if (s.type === "aplicar_tag" && s.config.tag) { cur = { ...cur, tags: [...new Set([...cur.tags, s.config.tag])] }; log("Aplicar tag", s.config.tag); }
         else if (s.type === "remover_tag" && s.config.tag) { cur = { ...cur, tags: cur.tags.filter((t) => t !== s.config.tag) }; log("Remover tag", s.config.tag); }
         else if (s.type !== "aplicar_tag" && s.type !== "remover_tag") {
-          let text = fill(s.config.text ?? "", cur, tours); let image: string | undefined;
-          if (s.type === "lembrar_pagamento" && cur.pendingPayment) text += `\n💳 ${cur.pendingPayment.method}: R$ ${cur.pendingPayment.value} · expira ${new Date(cur.pendingPayment.expiresAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
-          if (s.type === "followup_passeio") { const t = tours.find((x) => x.id === cur.interestTourId); if (t) { text += `\n📍 ${t.location}\n${t.description}\n💰 De R$ ${t.price} por R$ ${Math.round(t.price * (1 - (s.config.discount ?? 0) / 100))}`; if (s.config.withPhotos) image = t.image; } }
-          cur = { ...cur, buffer: pushBuffer(cur.buffer, msg("bot", text, image)), lastInteraction: Date.now() };
-          log(({ lembrar_pagamento: "Lembrete de pagamento", followup_passeio: "Follow-up de passeio", mensagem: "Mensagem" } as Record<string, string>)[s.type] ?? s.type, text);
+          const message = buildAutomationMessage(s, cur, tours);
+          cur = { ...cur, buffer: pushBuffer(cur.buffer, msg("bot", message.text, message.image)), lastInteraction: Date.now() };
+          log(automationAction(s), message.text);
         }
         stepId = nextStepId(f, s.id, conditionPassed);
       }

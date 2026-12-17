@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "crm-automations-twice-daily": {
+      "schedule": "0 12,0 * * *",
+      "path": "/api/public/automations/run",
+      "requestMethod": "POST"
+    }
+  }
+}

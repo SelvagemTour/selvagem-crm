@@ -14,10 +14,23 @@ export async function decrypt(value: string, secret: string) {
   const data=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
   return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await encryptionKey(secret),data));
 }
+export class EvolutionRequestError extends Error {
+  status: number | undefined;
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = 'EvolutionRequestError';
+    this.status = status;
+  }
+}
 export async function evolutionRequest(url:string,key:string,path:string,body?:unknown,method?:string):Promise<any> {
   const base=validateEvolutionUrl(url);
-  const response=await fetch(base+path,{method:method??(body?'POST':'GET'),headers:{apikey:key,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000),redirect:'error'});
-  if(!response.ok) throw new Error(`Evolution não aceitou a operação (${response.status}). Confira servidor, chave e instância.`);
+  let response: Response;
+  try {
+    response=await fetch(base+path,{method:method??(body?'POST':'GET'),headers:{apikey:key,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000),redirect:'error'});
+  } catch {
+    throw new EvolutionRequestError('Não foi possível alcançar a Evolution. Confira o servidor e tente novamente.');
+  }
+  if(!response.ok) throw new EvolutionRequestError(`Evolution não aceitou a operação (${response.status}). Confira servidor, chave e instância.`,response.status);
   if(response.status===204) return {};
   return response.json();
 }

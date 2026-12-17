@@ -44,6 +44,16 @@ export const deleteCrmCustomer = createServerFn({ method: 'POST' }).middleware([
     if (!deleted) throw new Error('Este cliente já foi excluído. Atualize a página.');
     return { ok: true };
   });
+export const deleteAllCrmCustomers = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(v => z.object({ confirmation: z.literal('EXCLUIR') }).parse(v))
+  .handler(async ({ context }) => {
+    const { data: allowed, error: accessError } = await context.supabase.rpc('crm_is_member');
+    if (accessError || !allowed) throw new Error('Sua conta não tem acesso ao CRM.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: deleted, error } = await supabaseAdmin.rpc('crm_delete_all_customers');
+    if (error) throw new Error('Não foi possível excluir os cards. Tente novamente.');
+    return { deleted: deleted ?? 0 };
+  });
 export const crmQueryOptions=queryOptions({queryKey:['crm'],queryFn:()=>getCrm(),staleTime:3000,refetchInterval:5000});
 export const patchCustomer=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((v)=>z.object({id:z.string().max(100),tags:z.array(z.string().max(100)).max(100).optional(),unread:z.literal(0).optional()}).parse(v)).handler(async({context,data})=>{
  const {id,...patch}=data;

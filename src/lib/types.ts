@@ -14,6 +14,6 @@ export interface Step { id: string; type: StepType; config: { minutes?: number |
 export interface FlowGraphNode { id: string; position: { x: number; y: number } }
 export interface FlowGraphEdge { id: string; source: string; target: string; sourceHandle?: string | undefined }
 export interface FlowGraph { nodes: FlowGraphNode[]; edges: FlowGraphEdge[] }
-export interface Flow { id: string; name: string; active: boolean; trigger: { type: TriggerType; value?: string | undefined; minutes?: number | undefined }; steps: Step[]; graph?: FlowGraph | undefined }
+export interface Flow { id: string; name: string; active: boolean; execution?: "simulation" | "live" | undefined; trigger: { type: TriggerType; value?: string | undefined; minutes?: number | undefined }; steps: Step[]; graph?: FlowGraph | undefined }
 export interface DispatchLog { id: string; customerId: string; flowId: string; flowName: string; action: string; text: string; at: number; status: "enviado" | "falhou" | "simulado" }
 export interface EvolutionConfig { url: string; apiKey: string; instance: string; status: "desconectado" | "aguardando_qr" | "conectado"; webhookUrl: string }

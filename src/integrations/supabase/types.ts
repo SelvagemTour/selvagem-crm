@@ -1395,6 +1395,10 @@ export type Database = {
         Args: { _expected_message_id: string; _id: string; _patch: Json }
         Returns: boolean
       }
+      crm_begin_automation_send: {
+        Args: { _id: string; _token: string }
+        Returns: boolean
+      }
       crm_claim_automation: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1421,6 +1425,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      crm_delete_all_customers: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       crm_delete_customer: {
         Args: { _id: string; _mode: string }
         Returns: boolean
@@ -1431,6 +1439,7 @@ export type Database = {
           _error?: string
           _id: string
           _log?: Json
+          _message?: Json
           _next_step: string
           _provider_id?: string
           _status: string

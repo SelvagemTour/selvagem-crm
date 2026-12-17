@@ -31,7 +31,7 @@ function Atendimento() {
   const [newTag, setNewTag] = useState("");
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { if (active?.unread) markRead(active.id); end.current?.scrollIntoView(); }, [active?.id, active?.buffer.at(-1)?.id, active?.unread]);
-  if (!active) return <div className="mx-auto max-w-lg p-8"><h1 className="mb-2 font-display text-2xl font-bold">Monitor de conversas</h1><p className="mb-6 text-sm text-muted-foreground">Nenhuma conversa sincronizada. Conecte a Evolution e cadastre o webhook para receber as próximas mensagens enviadas e recebidas no WhatsApp. Conversas antigas não são importadas automaticamente.</p><p className="mb-4 text-sm text-muted-foreground">O CRM apenas observa: você continua conversando pelo WhatsApp. Aqui ficam as últimas oito mensagens e o resumo acumulado.</p><Link to="/evolution" className="mt-4 inline-block text-sm underline">Abrir Evolution API</Link></div>;
+  if (!active) return <div className="mx-auto max-w-lg p-8"><h1 className="mb-2 font-display text-2xl font-bold">Monitor de conversas</h1><p className="mb-6 text-sm text-muted-foreground">Nenhuma conversa sincronizada. Conecte a Evolution e cadastre o webhook para receber as próximas mensagens enviadas e recebidas no WhatsApp. Conversas antigas não são importadas automaticamente.</p><p className="mb-4 text-sm text-muted-foreground">O CRM apenas observa: você continua conversando pelo WhatsApp. Aqui ficam as últimas oito mensagens e o resumo acumulado.</p><Link to="/configuracoes" search={{ tab: "evolution" }} className="mt-4 inline-block text-sm underline">Abrir Evolution API nas Configurações</Link></div>;
   const tour = tours.find((t) => t.id === active.interestTourId);
 
   return (
@@ -56,6 +56,7 @@ function Atendimento() {
             <div className="text-sm"><span className="font-medium text-primary">Resumo acumulado · </span>{active.summary || (ai.enabled ? "Aguardando o primeiro resumo da IA." : "Configure a OpenAI para gerar resumos.")}</div>
           </div>
           <div className="mt-2 flex flex-wrap gap-1">{active.tags.map((t) => <TagBadge key={t} tag={t} />)}</div>
+          {tour && <div className="mt-3 flex max-w-md items-center gap-3 rounded-lg border bg-card p-2.5"><img src={tour.image} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" /><div className="min-w-0"><div className="text-xs text-muted-foreground">Passeio de interesse</div><div className="truncate text-sm font-semibold">{tour.name}</div><div className="text-xs text-muted-foreground">{tour.location} · {brl(tour.price)}</div></div></div>}
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-muted/40 px-6 py-4">
           <div className="text-center text-xs text-muted-foreground">Buffer enxuto: últimas {BUFFER_SIZE} mensagens</div>
@@ -74,9 +75,6 @@ function Atendimento() {
       </div>
 
       <aside className="hidden space-y-6 xl:block overflow-y-auto border-l p-5">
-        {tour && <div><div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Passeio de interesse</div>
-          <img src={tour.image} alt={tour.name} className="h-32 w-full rounded-lg object-cover" />
-          <div className="mt-2 font-medium">{tour.name}</div><div className="text-sm text-muted-foreground">{tour.location} · {brl(tour.price)}</div></div>}
         <div><div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Tags</div>
           <div className="flex flex-wrap gap-1">{active.tags.map((t) => <TagBadge key={t} tag={t} onRemove={() => setTags(active.id, active.tags.filter((x) => x !== t))} />)}</div>
           <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (newTag) { setTags(active.id, [...new Set([...active.tags, newTag])]); setNewTag(""); } }}>
