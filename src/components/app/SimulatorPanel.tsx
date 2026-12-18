@@ -39,6 +39,7 @@ function Simulator({ requestedFlow }: { requestedFlow?: string | undefined }) {
       if (!message) { toast.error("Evento ignorado (não é mensagem recebida)"); return; }
       const customer = receiveMessage(message.phone, message.text, message.name);
       setLastId(customer.id);
+      setTarget(customer.id);
       toast.success("Webhook simulado; dados reais preservados");
     } catch {
       toast.error("JSON inválido ou dados da mensagem incompletos");
@@ -67,7 +68,7 @@ function Simulator({ requestedFlow }: { requestedFlow?: string | undefined }) {
         </Card>
         <Card className="space-y-3 p-6">
           <h3 className="font-display text-lg">2. Disparar gatilho manualmente</h3>
-          <select aria-label="Contato para teste" className="w-full rounded-md border bg-background p-2 text-sm" value={target} onChange={(event) => setTarget(event.target.value)}>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}</option>)}</select>
+          <select aria-label="Contato para teste" className="w-full rounded-md border bg-background p-2 text-sm" value={target} onChange={(event) => { setTarget(event.target.value); const contact = customers.find(item => item.id === event.target.value); if (contact) { setPhone(contact.phone); setName(contact.name); } }}>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}</option>)}</select>
           {!customers.length && <p className="text-sm text-muted-foreground">Nenhum contato salvo. Simule primeiro uma mensagem recebida.</p>}
           <select aria-label="Automação para teste" className="w-full rounded-md border bg-background p-2 text-sm" value={flowId} onChange={(event) => setFlowId(event.target.value)}>{flows.map((flow) => <option key={flow.id} value={flow.id}>{flow.name} · {flow.active ? "Ativo na simulação" : "Pausado"}</option>)}</select>
           {!flows.length && <p className="text-sm text-muted-foreground">Salve e ative um fluxo em Automações para testar aqui.</p>}

@@ -1,5 +1,8 @@
 import { crmQueryOptions } from "@/lib/crm.functions";
 import { aiSettingsQueryOptions } from "@/lib/ai.functions";
+import { EvolutionSettings } from "@/components/app/EvolutionSettings";
+import { SimulatorPanel } from "@/components/app/SimulatorPanel";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { AiSettings } from "@/components/app/AiSettings";
 import { CrmRouteError, CrmNotFound } from "@/components/app/CrmRouteError";
 import { createFileRoute } from "@tanstack/react-router";
@@ -17,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getTeamDirectory, inviteTeamMember, teamQueryOptions, type TeamRole } from "@/lib/team.functions";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
+  validateSearch: (search: Record<string, unknown>): { tab?: string; flow?: string } => ({ ...(typeof search["tab"] === "string" ? { tab: search["tab"] } : {}), ...(typeof search["flow"] === "string" ? { flow: search["flow"] } : {}) }),
   loader: ({ context }) => Promise.all([
     context.queryClient.ensureQueryData(teamQueryOptions),
     context.queryClient.ensureQueryData(crmQueryOptions),
@@ -46,6 +50,9 @@ const roleDescriptions: Record<TeamRole, string> = {
 
 function Configuracoes() {
   const { data } = useSuspenseQuery(teamQueryOptions);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const tab = ["equipe", "ia", "evolution", "simulador"].includes(search.tab ?? "") ? search.tab! : "equipe";
   const queryClient = useQueryClient();
   const invite = useServerFn(inviteTeamMember);
   const [open, setOpen] = useState(false);
@@ -78,11 +85,18 @@ function Configuracoes() {
     <div>
       <PageHeader
         title="Configurações"
-        subtitle="Configure a inteligência dos resumos e os acessos da equipe."
+        subtitle="Gerencie equipe, OpenAI, Evolution API e testes de automações."
         actions={<Button onClick={() => setOpen(true)} disabled={!data.isAdmin} title={!data.isAdmin ? "Somente administradores podem convidar" : undefined}><Plus className="mr-2 h-4 w-4" />Convidar membro</Button>}
       />
       <div className="space-y-6 p-4 lg:p-8">
-        <AiSettings />
+        <Tabs value={tab} onValueChange={value => void navigate({ search: prev => ({ ...prev, tab: value }) })}>
+          <TabsList className="mb-6 flex h-auto flex-wrap justify-start">
+            <TabsTrigger value="equipe">Equipe</TabsTrigger><TabsTrigger value="ia">Inteligência Artificial</TabsTrigger><TabsTrigger value="evolution">Evolution API</TabsTrigger><TabsTrigger value="simulador">Simulador</TabsTrigger>
+          </TabsList>
+          <TabsContent value="ia"><AiSettings /></TabsContent>
+          <TabsContent value="evolution">{data.isAdmin ? <EvolutionSettings /> : <p className="text-sm text-muted-foreground">Somente administradores podem configurar a Evolution API.</p>}</TabsContent>
+          <TabsContent value="simulador"><SimulatorPanel requestedFlow={search.flow} /></TabsContent>
+          <TabsContent value="equipe" className="space-y-6">
         <section className="grid gap-4 sm:grid-cols-3" aria-label="Resumo da equipe">
           {[
             { label: "Membros ativos", value: active, detail: `${data.members.length} pessoas na equipe`, icon: Users },
@@ -112,6 +126,8 @@ function Configuracoes() {
           <div className="mb-4"><h2 className="font-display text-base font-bold">Níveis de acesso</h2><p className="mt-1 text-sm text-muted-foreground">Escolha a função adequada ao convidar cada pessoa.</p></div>
           <div className="grid gap-4 lg:grid-cols-3">{(Object.keys(roleLabels) as TeamRole[]).map((item) => <div key={item} className="rounded-xl border bg-card p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-muted-foreground" />{roleLabels[item]}</div><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{roleDescriptions[item]}</p></div>)}</div>
         </section>
+          </TabsContent>
+        </Tabs>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>

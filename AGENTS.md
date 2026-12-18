@@ -31,10 +31,10 @@ use the editor.
 
 <!-- AGENT-MEMORY:BEGIN -->
 - CRM pages share a TanStack Query cache backed by authenticated server functions and active-team RLS; never seed runtime data, because the live workspace must start empty.
-- Evolution credentials and webhook tokens are encrypted server-side; only administrators configure them, and all CRM message sending is blocked, so private keys never return to browsers.
+- Evolution credentials and webhook tokens are encrypted server-side; only administrators configure them, and manual CRM message sending is blocked; explicitly activated live flows use the authenticated scheduled executor, so private keys never return to browsers.
 - Webhook ingestion uses an atomic database function with receipts and an eight-message buffer to prevent duplicates and lost updates.
 - Initialize simulator state from cloned live catalog, customers and saved flows; tests never write back to CRM or WhatsApp, and fixtures stay under src/test/fixtures.
-- Flow edits are local drafts until an explicit successful save; active flows are eligible only for simulation, and activation validation runs on the server.
+- Flow edits are local drafts until an explicit successful save; simulation is the default; live activation requires explicit confirmation, and activation validation runs on the server.
 - Conversation deletion clears the message buffer and summary while preserving the customer; customer deletion removes CRM records but never reservation data.
 - Live summaries use the administrator’s own OpenAI key and previous summary plus eight mirrored messages; keyword analysis remains simulator-only.
 - CRM memberships and invitations use dedicated crm_ tables and helpers; never change reservation roles, policies or signup behavior, to isolate permissions.

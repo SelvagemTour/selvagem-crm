@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authorizeAutomationRun } from "@/lib/automation-cron.server";
 
-export const Route = createFileRoute("/api/public/automations/run")({
-  server: {
-    handlers: {
-      POST: async ({ request }) => {
+async function execute(request: Request) {
         const denied = authorizeAutomationRun(request);
         if (denied) return denied;
         const encryptionSecret = process.env["CRM_ENCRYPTION_KEY"];
@@ -17,7 +14,8 @@ export const Route = createFileRoute("/api/public/automations/run")({
         } catch {
           return Response.json({ ok: false }, { status: 500 });
         }
-      },
-    },
-  },
+}
+
+export const Route = createFileRoute("/api/public/automations/run")({
+  server: { handlers: { GET: ({ request }) => execute(request), POST: ({ request }) => execute(request) } },
 });
