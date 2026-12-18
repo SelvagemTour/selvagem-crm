@@ -44,3 +44,20 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Operação atual do CRM
+
+- Entre com a conta existente. Novos membros recebem convite em Configurações → Equipe.
+- Configurações reúne Equipe, Inteligência Artificial, Evolution API e Simulador.
+- O monitor não envia mensagens manuais: armazena as últimas oito mensagens e o resumo cumulativo.
+- Excluir conversa preserva o cliente e suas vendas. Excluir cliente ou todos os cards remove apenas dados do CRM, nunca reservas ou mensagens no WhatsApp.
+- Em Automações, **Salvar** pausa o fluxo; **Salvar e ativar** permite simulação ou envio real, com confirmação adicional para envio real. Fluxos antigos permanecem em simulação até ativação explícita.
+- O simulador utiliza cópias dos dados salvos; nunca envia pelo WhatsApp ou grava resultados no CRM.
+
+### Hospedagem na Vercel
+
+O `vercel.json` agenda duas chamadas diárias: 00h e 12h UTC (21h e 09h de Brasília). O endpoint aceita GET e POST e exige `Authorization: Bearer <CRON_SECRET>`. Configure o mesmo segredo privado `CRON_SECRET` no ambiente de produção da Vercel, sem prefixo VITE, e publique novamente. Confira os dois agendamentos na Vercel. Esses agendamentos não são ativados pela prévia local ou pela publicação na Lovable.
+
+Mantenha também `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRM_ENCRYPTION_KEY`, `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` configurados. Não altere a chave de criptografia de credenciais já salvas sem recadastrá-las. Nenhum valor privado deve entrar no GitHub.
+
+Ativar um fluxo afeta os próximos eventos, não dispara retroativamente para todos os contatos. As pendências são processadas em lotes; o atraso pode chegar a aproximadamente 12 horas e ser maior quando houver acúmulo. Envios de resultado incerto não são repetidos automaticamente: confira o WhatsApp. As reservas e seus agendamentos existentes não são alterados.
