@@ -7,6 +7,7 @@ export interface Customer {
   tags: string[]; aiTags?: string[] | undefined; manualTags?: string[] | undefined; summary: string; interestTourId?: string | undefined; lastInteraction: number;
   buffer: Msg[]; purchases: Purchase[]; unread: number; totalSales?: number | undefined; reservationCount?: number | undefined;
   pendingPayment?: { value: number; method: "PIX" | "Link"; expiresAt: number; tourId: string } | undefined;
+  instance?: string | undefined; channelName?: string | undefined;
 }
 export type TriggerType = "tag_aplicada" | "sem_resposta" | "pagamento_pendente" | "mensagem_recebida";
 export type StepType = "aguardar" | "lembrar_pagamento" | "followup_passeio" | "mensagem" | "aplicar_tag" | "remover_tag" | "condicao";
