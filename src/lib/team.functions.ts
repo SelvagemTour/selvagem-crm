@@ -4,7 +4,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-export type TeamRole = "admin" | "gerente" | "atendente";
+export type TeamRole = "admin" | "gerente" | "atendente" | "comercial";
 export interface TeamMemberDTO {
   id: string;
   userId: string;
