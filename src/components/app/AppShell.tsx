@@ -22,10 +22,12 @@ function ConnectedShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
+  const [isComercial, setIsComercial] = useState(false);
   const unread = customers.reduce((sum, customer) => sum + customer.unread, 0);
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
+    void supabase.rpc("crm_is_comercial").then(({ data }) => setIsComercial(!!data));
   }, []);
 
   const signOut = async () => {
@@ -34,6 +36,8 @@ function ConnectedShell({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     await navigate({ to: "/auth", replace: true });
   };
+
+  const visibleNav = nav.filter((item) => !(isComercial && item.to === "/fluxos"));
 
   return (
     <div className="flex min-h-screen bg-background font-sans text-foreground">
@@ -44,7 +48,7 @@ function ConnectedShell({ children }: { children: ReactNode }) {
         </Link>
         <Link to="/clientes" className="mx-4 mb-4 hidden items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm text-muted-foreground ring-1 ring-border lg:flex"><Search className="h-4 w-4" />Buscar clientes</Link>
         <nav className="flex-1 space-y-0.5 px-2 lg:px-3" aria-label="Menu principal"><div className="mb-2 hidden px-3 text-xs font-medium text-muted-foreground lg:block">Menu</div>
-          {nav.map(({ to, label, icon: Icon }) => (
+          {visibleNav.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} activeOptions={{ exact: to === "/painel" }} title={label}
               className="flex items-center justify-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/75 transition hover:bg-sidebar-accent/70 hover:text-sidebar-foreground lg:justify-start"
               activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground font-semibold shadow-sm ring-1 ring-sidebar-border" }}>
