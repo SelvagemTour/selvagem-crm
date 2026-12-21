@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { CrmRouteError, CrmNotFound } from "@/components/app/CrmRouteError";
 import { crmQueryOptions } from "@/lib/crm.functions";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { Play, Plus, Trash2, Workflow, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -13,9 +13,15 @@ import type { Flow, TriggerType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
-
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/fluxos")({
+  beforeLoad: async () => {
+    const { data: isComercial } = await supabase.rpc("crm_is_comercial");
+    if (isComercial) {
+      throw redirect({ to: "/painel" });
+    }
+  },
   loader: ({ context }) => context.queryClient.ensureQueryData(crmQueryOptions),
   head: () => ({ meta: [{ title: "Automações — Selvagem CRM" }, { name: "description", content: "Construtor visual de automações de WhatsApp com blocos arrastáveis e condições." }, { property: "og:title", content: "Automações — Selvagem CRM" }, { property: "og:description", content: "Construtor visual de réguas de WhatsApp." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Fluxos,
@@ -53,7 +59,6 @@ function Fluxos() {
     if (dirty && !window.confirm("Descartar alterações não salvas?")) return;
     setDraft(next); setSelId(next.id); save.reset();
   };
-
 
   return (
     <div>
