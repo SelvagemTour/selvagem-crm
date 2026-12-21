@@ -127,8 +127,8 @@ export const patchCustomer = createServerFn({ method: 'POST' })
       _id: id,
       _patch: json(patch),
     });
-    if (error || !customer) throw new Error('Não foi possível atualizar o contato.');
-    return customerSchema.parse({ ...(customer.data as object), id: customer.id });
+    if (error || !customer) throw new Error('Não foi possível atualizar o cliente.');
+    return customerSchema.parse(customer);
   });
 
 export const saveCrmFlow = createServerFn({ method: 'POST' })
@@ -143,19 +143,42 @@ export const saveCrmFlow = createServerFn({ method: 'POST' })
       if (!validation.ok) throw new Error(validation.error);
     }
 
-    const { error } = await context.supabase.from('crm_flows').upsert({ id: data.id, data: json(data) });
+    const { error } = await context.supabase.from('crm_flows').upsert({ id: data.id, data: json(data), updated_at: new Date().toISOString() });
     if (error) throw new Error('Não foi possível salvar o fluxo.');
-    return { ok: true };
+    return data as Flow;
   });
 
 export const deleteCrmFlow = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v) => z.object({ id: z.string().max(100) }).parse(v))
+  .inputValidator((v) => z.string().max(100).parse(v))
   .handler(async ({ context, data }) => {
     const { data: allowed, error: accessError } = await context.supabase.rpc('crm_is_admin');
     if (accessError || !allowed) throw new Error('Apenas administradores podem gerenciar automações.');
 
-    const { error } = await context.supabase.from('crm_flows').delete().eq('id', data.id);
+    const { error } = await context.supabase.from('crm_flows').delete().eq('id', data);
     if (error) throw new Error('Não foi possível excluir o fluxo.');
     return { ok: true };
+  });
+
+export const saveCrmTour = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v) => tourSchema.parse(v))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase.from('crm_tours').upsert({ id: data.id, data: json(data) });
+    if (error) throw new Error('Não foi possível salvar o passeio.');
+    return data as Tour;
+  });
+
+export const sendCrmMessage = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v) => z.object({ id: z.string().max(100), text: z.string().trim().min(1).max(10000) }).parse(v))
+  .handler(async () => {
+    throw new Error('O CRM é somente leitura. Envie mensagens diretamente pelo WhatsApp.');
+  });
+
+export const createConversation = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v) => z.object({ phone: z.string().regex(/^\d{8,15}$/), name: z.string().trim().min(1).max(200) }).parse(v))
+  .handler(async () => {
+    throw new Error('As conversas são criadas automaticamente pelo espelhamento do WhatsApp.');
   });
