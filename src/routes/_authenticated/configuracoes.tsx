@@ -41,11 +41,12 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
   notFoundComponent: CrmNotFound,
 });
 
-const roleLabels: Record<TeamRole, string> = { admin: "Administrador", gerente: "Gerente", atendente: "Atendente" };
+const roleLabels: Record<TeamRole, string> = { admin: "Administrador", gerente: "Gerente", atendente: "Atendente", comercial: "Comercial" };
 const roleDescriptions: Record<TeamRole, string> = {
   admin: "Acesso ao CRM e gestão dos convites da equipe.",
   gerente: "Acesso às páginas de atendimento, clientes, vendas e automações.",
   atendente: "Acesso às páginas operacionais do CRM, sem gestão de convites.",
+  comercial: "Acesso restrito ao número comercial próprio e seus clientes, sem automações.",
 };
 
 function Configuracoes() {
