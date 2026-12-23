@@ -4,11 +4,12 @@ import { automationAction, buildAutomationMessage } from "./automation";
 import { customerSchema, flowSchema } from "./crm-schemas";
 import { decrypt, EvolutionRequestError, evolutionRequest } from "./evolution.server";
 import { nextStepId } from "./flow-graph";
-import type { Customer, DispatchLog, Flow, Step, Tour } from "./types";
+import type { Customer, DispatchLog, Flow, Tour } from "./types";
 
 type ClaimedJob = Database["public"]["Functions"]["crm_claim_automation"]["Returns"][number];
 type FinishArgs = Database["public"]["Functions"]["crm_finish_automation"]["Args"];
 type AutomationClient = SupabaseClient<Database>;
+type EvolutionCreds = { url: string; instance: string; key: string };
 
 const MAX_STEPS_PER_RUN = 40;
 const MAX_SENDS_PER_RUN = 10;
@@ -57,7 +58,13 @@ function providerMessageId(response: unknown): string | undefined {
   return undefined;
 }
 
-async function processJob(client: AutomationClient, job: ClaimedJob, tours: Tour[], evolution: { url: string; instance: string; key: string }): Promise<{ sent: boolean; failed: boolean }> {
+async function processJob(
+  client: AutomationClient,
+  job: ClaimedJob,
+  tours: Tour[],
+  channels: Map<string, EvolutionCreds>,
+  fallback: EvolutionCreds,
+): Promise<{ sent: boolean; failed: boolean }> {
   let sendStarted = false;
   let flow: Flow | undefined;
   try {
@@ -103,6 +110,12 @@ async function processJob(client: AutomationClient, job: ClaimedJob, tours: Tour
       const action = step.type === "aplicar_tag" ? "Aplicar tag" : "Remover tag";
       await finishJob(client, job, nextStep ? "queued" : "done", { nextStep, tags, log: makeLog(job, flow, action, step.config.tag, "enviado") });
       return { sent: false, failed: false };
+    }
+
+    const evolution = customer.instance ? channels.get(customer.instance) : fallback;
+    if (!evolution) {
+      await finishJob(client, job, "failed", { error: `Canal "${customer.instance}" não está configurado na Evolution.` });
+      return { sent: false, failed: true };
     }
 
     const { data: begun, error: beginError } = await client.rpc("crm_begin_automation_send", { _id: job.id, _token: job.claim_token });
@@ -151,14 +164,34 @@ async function processJob(client: AutomationClient, job: ClaimedJob, tours: Tour
 
 /** Claims persisted steps one at a time; no concurrent fan-out or in-memory queue. */
 export async function runAutomationJobs(client: AutomationClient, encryptionSecret: string): Promise<{ processed: number; sent: number; failed: number }> {
-  const [{ data: settings, error: settingsError }, { data: secrets, error: secretsError }, { loadCrmCatalog }] = await Promise.all([
-    client.from("crm_evolution_settings").select("server_url,instance").eq("id", "primary").maybeSingle(),
-    client.from("crm_evolution_secrets").select("encrypted_key").eq("id", "primary").maybeSingle(),
+  const [{ data: settingsList, error: settingsError }, { data: secretsList, error: secretsError }, { loadCrmCatalog }] = await Promise.all([
+    client.from("crm_evolution_settings").select("id,server_url,instance"),
+    client.from("crm_evolution_secrets").select("id,encrypted_key"),
     import("./crm-catalog.server"),
   ]);
-  if (settingsError || secretsError || !settings || !secrets) throw new Error("Configuração da Evolution indisponível.");
-  const [key, tours] = await Promise.all([decrypt(secrets.encrypted_key, encryptionSecret), loadCrmCatalog(client)]);
-  const evolution = { url: settings.server_url, instance: settings.instance, key };
+  if (settingsError || secretsError || !settingsList?.length || !secretsList?.length) {
+    throw new Error("Configuração da Evolution indisponível.");
+  }
+
+  const secretById = new Map(secretsList.map((row) => [row.id, row.encrypted_key]));
+  const channels = new Map<string, EvolutionCreds>();
+  let fallback: EvolutionCreds | undefined;
+
+  for (const row of settingsList) {
+    const encrypted = secretById.get(row.id);
+    if (!encrypted || !row.instance) continue;
+    const creds: EvolutionCreds = {
+      url: row.server_url,
+      instance: row.instance,
+      key: await decrypt(encrypted, encryptionSecret),
+    };
+    channels.set(row.instance, creds);
+    if (row.id === "primary") fallback = creds;
+  }
+  fallback ??= channels.values().next().value;
+  if (!fallback) throw new Error("Configuração da Evolution indisponível.");
+
+  const tours = await loadCrmCatalog(client);
   let processed = 0;
   let sent = 0;
   let failed = 0;
@@ -169,7 +202,7 @@ export async function runAutomationJobs(client: AutomationClient, encryptionSecr
     const job = jobs[0];
     if (!job) break;
     processed += 1;
-    const result = await processJob(client, job, tours, evolution);
+    const result = await processJob(client, job, tours, channels, fallback);
     if (result.sent) sent += 1;
     if (result.failed) failed += 1;
   }
