@@ -9,6 +9,13 @@ export const customerSchema = z.object({
   pendingPayment: z.object({ value:z.number().nonnegative(), method:z.enum(['PIX','Link']), expiresAt:z.number(), tourId:z.string() }).optional(),
   instance: z.string().max(100).optional(),
   channelName: z.string().max(200).optional(),
+  source: z.string().max(100).optional(),
+  ownerName: z.string().max(120).optional(),
+  travelDate: z.string().max(40).optional(),
+  peopleCount: z.number().int().min(1).max(500).optional(),
+  estimatedValue: z.number().nonnegative().max(10000000).optional(),
+  nextFollowUp: z.string().max(40).optional(),
+  notes: z.string().max(10000).optional(),
 });
 export const flowSchema = z.object({ id:z.string().min(1).max(100),name:z.string().max(200),active:z.boolean(),execution:z.enum(['simulation','live']).optional().default('simulation'),trigger:z.object({type:z.enum(['tag_aplicada','sem_resposta','pagamento_pendente','mensagem_recebida']),value:z.string().max(200).optional(),minutes:z.number().nonnegative().optional()}),steps:z.array(z.object({id:z.string(),type:z.enum(['aguardar','lembrar_pagamento','followup_passeio','mensagem','aplicar_tag','remover_tag','condicao']),config:z.object({minutes:z.number().nonnegative().optional(),text:z.string().max(10000).optional(),tag:z.string().max(100).optional(),discount:z.number().min(0).max(100).optional(),withPhotos:z.boolean().optional()})})).max(200),graph:z.object({nodes:z.array(z.object({id:z.string(),position:z.object({x:z.number(),y:z.number()})})).max(201),edges:z.array(z.object({id:z.string(),source:z.string(),target:z.string(),sourceHandle:z.string().optional()})).max(400)}).optional()});
 export const tourSchema=z.object({id:z.string().min(1).max(100),name:z.string().min(1).max(200),location:z.string().max(200),price:z.number().nonnegative(),image:z.union([z.string().url(),z.literal('')]),description:z.string().optional().default(''),keywords:z.array(z.string().max(100)).max(50)});
