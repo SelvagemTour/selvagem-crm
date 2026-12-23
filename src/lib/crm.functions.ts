@@ -3,7 +3,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { customerSchema, flowSchema, tourSchema } from './crm-schemas';
-import type { Customer, Flow, Tour, DispatchLog } from './types';
+import type { EvolutionChannel, Flow, Tour, DispatchLog } from './types';
 import type { Json } from '@/integrations/supabase/types';
 import { validateFlowActivation } from './flow-validation';
 import { withReservationSales } from './reservation-sales';
@@ -25,7 +25,12 @@ export const getCrm = createServerFn({ method: 'GET' })
       .limit(500);
 
     if (isComercial) {
-      customerQuery = customerQuery.eq('data->>instance', 'comercial');
+      const { data: comChannel } = await context.supabase
+        .from('crm_evolution_settings')
+        .select('instance')
+        .eq('id', 'comercial')
+        .maybeSingle();
+      customerQuery = customerQuery.eq('data->>instance', comChannel?.instance ?? 'comercial');
     }
 
     const { loadCrmCatalog } = await import('./crm-catalog.server');
@@ -33,12 +38,22 @@ export const getCrm = createServerFn({ method: 'GET' })
       customerQuery,
       context.supabase.from('crm_flows').select('data').order('updated_at', { ascending: false }).limit(500),
       context.supabase.from('crm_dispatch_logs').select('data').order('created_at', { ascending: false }).limit(200),
-      context.supabase.from('crm_evolution_settings').select('server_url,instance,status').eq('id', 'primary').maybeSingle(),
+      context.supabase.from('crm_evolution_settings').select('id,server_url,instance,channel_name,status').order('id'),
     ]);
 
     if (results.some((r) => r.error)) throw new Error('Não foi possível carregar seus dados. Tente novamente.');
     const [cs, fs, ls, es] = results;
     const customers = cs?.data?.map((r) => customerSchema.parse({ ...(r.data as object), id: r.id })) ?? [];
+
+    const channelRows = es?.data ?? [];
+    const channels: EvolutionChannel[] = channelRows.map((row) => ({
+      id: row.id,
+      instance: row.instance,
+      channelName: row.channel_name ?? row.instance,
+      status: (row.status ?? 'desconectado') as EvolutionChannel['status'],
+    }));
+    const primary = channelRows.find((row) => row.id === 'primary') ?? channelRows[0];
+    const nameByInstance = new Map(channels.map((ch) => [ch.instance, ch.channelName]));
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const [tours, sales] = await Promise.all([
@@ -59,17 +74,20 @@ export const getCrm = createServerFn({ method: 'GET' })
       ])
     );
 
-    const e = es?.data;
     return {
-      customers: customers.map((c) => withReservationSales(c, salesById.get(c.id))),
+      customers: customers.map((c) => ({
+        ...withReservationSales(c, salesById.get(c.id)),
+        ...(c.instance ? { channelName: nameByInstance.get(c.instance) ?? c.channelName ?? c.instance } : {}),
+      })),
       tours,
       flows: fs?.data?.map((r) => flowSchema.parse(r.data)) ?? [],
       logs: (ls?.data?.map((r) => r.data) ?? []) as unknown as DispatchLog[],
+      channels,
       evolution: {
-        url: e?.server_url ?? '',
-        instance: e?.instance ?? '',
+        url: primary?.server_url ?? '',
+        instance: primary?.instance ?? '',
         apiKey: '',
-        status: (e?.status ?? 'desconectado') as 'conectado' | 'desconectado' | 'aguardando_qr',
+        status: (primary?.status ?? 'desconectado') as 'conectado' | 'desconectado' | 'aguardando_qr',
         webhookUrl: '/api/public/evolution/webhook',
       },
     };
@@ -116,6 +134,17 @@ export const patchCustomer = createServerFn({ method: 'POST' })
       z
         .object({
           id: z.string().max(100),
+          name: z.string().trim().min(1).max(200).optional(),
+          email: z.string().trim().max(255).optional(),
+          city: z.string().trim().max(200).optional(),
+          interestTourId: z.string().max(100).optional(),
+          source: z.string().max(100).optional(),
+          ownerName: z.string().max(120).optional(),
+          travelDate: z.string().max(40).optional(),
+          peopleCount: z.number().int().min(1).max(500).optional(),
+          estimatedValue: z.number().nonnegative().max(10000000).optional(),
+          nextFollowUp: z.string().max(40).optional(),
+          notes: z.string().max(10000).optional(),
           tags: z.array(z.string().max(100)).max(100).optional(),
           unread: z.literal(0).optional(),
         })
