@@ -9,21 +9,9 @@ export const Route = createFileRoute('/api/public/evolution/webhook')({
         const secret = process.env['CRM_ENCRYPTION_KEY'];
         if (!secret) return Response.json({ ok: false }, { status: 503 });
 
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-        const { data: config } = await supabaseAdmin
-          .from('crm_evolution_secrets')
-          .select('encrypted_webhook_token')
-          .eq('id', 'primary')
-          .maybeSingle();
-        if (!config) return Response.json({ ok: false }, { status: 503 });
-
-        const { decrypt } = await import('@/lib/evolution.server');
-        const token = new URL(request.url).searchParams.get('token') ?? request.headers.get('x-webhook-token') ?? '';
-        if (!tokensMatch(await decrypt(config.encrypted_webhook_token, secret), token)) {
-          return Response.json({ ok: false }, { status: 401 });
+        if (Number(request.headers.get('content-length') ?? 0) > 100000) {
+          return Response.json({ ok: false }, { status: 413 });
         }
-
-        if (Number(request.headers.get('content-length') ?? 0) > 100000) return Response.json({ ok: false }, { status: 413 });
         const raw = await request.text();
         if (raw.length > 100000) return Response.json({ ok: false }, { status: 413 });
 
@@ -34,14 +22,35 @@ export const Route = createFileRoute('/api/public/evolution/webhook')({
           return Response.json({ ok: false }, { status: 400 });
         }
 
-        const currentInstance = body?.instance ?? 'primary';
+        const currentInstance = typeof body?.instance === 'string' && body.instance.trim()
+          ? body.instance.trim()
+          : '';
+        if (!currentInstance) return Response.json({ ok: false }, { status: 400 });
+
+        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
         const { data: settings } = await supabaseAdmin
           .from('crm_evolution_settings')
-          .select('instance')
+          .select('id, instance')
           .eq('instance', currentInstance)
           .maybeSingle();
 
         if (!settings) return Response.json({ ok: false }, { status: 400 });
+
+        // Busca o token da própria instância (com fallback para todos os tokens se necessário)
+        const { data: channelSecret } = await supabaseAdmin
+          .from('crm_evolution_secrets')
+          .select('encrypted_webhook_token')
+          .eq('id', settings.id)
+          .maybeSingle();
+
+        if (!channelSecret) return Response.json({ ok: false }, { status: 503 });
+
+        const { decrypt } = await import('@/lib/evolution.server');
+        const token = new URL(request.url).searchParams.get('token') ?? request.headers.get('x-webhook-token') ?? '';
+        const expected = await decrypt(channelSecret.encrypted_webhook_token, secret);
+        if (!tokensMatch(expected, token)) {
+          return Response.json({ ok: false }, { status: 401 });
+        }
 
         if (/^connection[._]update$/i.test(body?.event ?? '')) {
           const state = body?.data?.state;
@@ -52,7 +61,7 @@ export const Route = createFileRoute('/api/public/evolution/webhook')({
               status: state === 'open' ? 'conectado' : state === 'connecting' ? 'aguardando_qr' : 'desconectado',
               updated_at: new Date().toISOString(),
             })
-            .eq('instance', currentInstance);
+            .eq('id', settings.id);
           return Response.json({ ok: !error }, { status: error ? 500 : 200 });
         }
 
@@ -65,7 +74,7 @@ export const Route = createFileRoute('/api/public/evolution/webhook')({
         const messageId = parsed.data.data.key.id;
         if (!messageId) return Response.json({ ok: false }, { status: 400 });
 
-        const receiptId = currentInstance + ':' + messageId;
+        const receiptId = `${currentInstance}:${messageId}`;
         const { data, error } = await supabaseAdmin.rpc('crm_append_message', {
           _phone: message.phone,
           _name: message.name ?? message.phone,
