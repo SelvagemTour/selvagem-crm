@@ -2,12 +2,25 @@ export type MsgFrom = "cliente" | "agente" | "bot";
 export interface Msg { id: string; from: MsgFrom; text: string; at: number; image?: string | undefined }
 export interface Tour { id: string; name: string; location: string; price: number; image: string; description: string; keywords: string[] }
 export interface Purchase { id: string; tourId: string; date: string; value: number; status: "realizado" | "agendado" | "pendente" }
+export interface EvolutionChannel {
+  id: string;
+  instance: string;
+  channelName: string;
+  status: "desconectado" | "aguardando_qr" | "conectado";
+}
 export interface Customer {
   id: string; name: string; phone: string; email?: string | undefined; city?: string | undefined; createdAt: number;
   tags: string[]; aiTags?: string[] | undefined; manualTags?: string[] | undefined; summary: string; interestTourId?: string | undefined; lastInteraction: number;
   buffer: Msg[]; purchases: Purchase[]; unread: number; totalSales?: number | undefined; reservationCount?: number | undefined;
   pendingPayment?: { value: number; method: "PIX" | "Link"; expiresAt: number; tourId: string } | undefined;
   instance?: string | undefined; channelName?: string | undefined;
+  source?: string | undefined;
+  ownerName?: string | undefined;
+  travelDate?: string | undefined;
+  peopleCount?: number | undefined;
+  estimatedValue?: number | undefined;
+  nextFollowUp?: string | undefined;
+  notes?: string | undefined;
 }
 export type TriggerType = "tag_aplicada" | "sem_resposta" | "pagamento_pendente" | "mensagem_recebida";
 export type StepType = "aguardar" | "lembrar_pagamento" | "followup_passeio" | "mensagem" | "aplicar_tag" | "remover_tag" | "condicao";
