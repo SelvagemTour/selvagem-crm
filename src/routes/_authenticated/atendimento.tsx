@@ -10,6 +10,8 @@ import {
   ArrowLeft,
   Bot,
   FilterX,
+  Info,
+  MapPin,
   Plus,
   Search,
   SlidersHorizontal,
@@ -25,6 +27,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/atendimento")({
   validateSearch: z.object({ c: z.string().optional() }),
@@ -143,7 +152,7 @@ function Atendimento() {
     });
   }, [conversations, query, channelFilter, tourId, tagFilter, statusFilter, periodFilter]);
 
-  const active = list.find((c) => c.id === sel) ?? list[0];
+  const active = sel ? list.find((c) => c.id === sel) : list[0];
 
   useEffect(() => {
     if (active?.unread) markRead(active.id);
@@ -179,12 +188,110 @@ function Atendimento() {
   const tour = active ? tours.find((t) => t.id === active.interestTourId) : undefined;
   const activeChannelLabel = active ? getChannelLabel(active) : undefined;
 
+  const detailsPanel = active && (
+    <div className="space-y-6">
+      <div>
+        <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Tags</div>
+        <div className="flex flex-wrap gap-1">
+          {active.tags.map((t) => (
+            <TagBadge
+              key={t}
+              tag={t}
+              onRemove={() =>
+                setTags(
+                  active.id,
+                  active.tags.filter((x) => x !== t)
+                )
+              }
+            />
+          ))}
+          {active.tags.length === 0 && (
+            <p className="text-xs text-muted-foreground">Nenhuma tag aplicada.</p>
+          )}
+        </div>
+        <form
+          className="mt-2 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const tag = newTag.trim();
+            if (tag) {
+              setTags(active.id, [...new Set([...active.tags, tag])]);
+              setNewTag("");
+            }
+          }}
+        >
+          <Input
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            placeholder="ex: fechado"
+            className="h-8"
+          />
+          <Button type="submit" size="sm" variant="outline" aria-label="Adicionar tag">
+            <Plus className="h-3 w-3" />
+          </Button>
+        </form>
+      </div>
+
+      <div>
+        <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Cobrança</div>
+        {active.pendingPayment ? (
+          <div className="rounded-lg border p-3 text-sm">
+            {active.pendingPayment.method} de {brl(active.pendingPayment.value)}
+            <div
+              className={`text-xs ${
+                active.pendingPayment.expiresAt < Date.now() ? "text-destructive" : "text-muted-foreground"
+              }`}
+            >
+              {active.pendingPayment.expiresAt < Date.now() ? "Expirado" : "Expira"}{" "}
+              {new Date(active.pendingPayment.expiresAt).toLocaleString("pt-BR")}
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Sem cobrança registrada.</p>
+        )}
+      </div>
+
+      <div>
+        <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
+          Passeio de interesse
+        </div>
+        {tour ? (
+          <div className="overflow-hidden rounded-lg border bg-card">
+            {tour.image && (
+              <img src={tour.image} alt={tour.name} className="h-32 w-full object-cover" />
+            )}
+            <div className="space-y-1 p-3">
+              <div className="flex items-start gap-1.5 text-sm font-semibold">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span>{tour.name}</span>
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {tour.location ? `${tour.location} · ` : ""}
+                {brl(tour.price)}
+              </div>
+              {tour.link && (
+                <a
+                  href={tour.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-block pt-1 text-xs font-medium text-primary hover:underline"
+                >
+                  Abrir página do passeio
+                </a>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nenhum passeio vinculado.</p>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div className="grid h-[calc(100dvh-132px)] grid-cols-1 lg:h-[calc(100dvh-24px)] lg:grid-cols-[290px_minmax(0,1fr)] xl:grid-cols-[310px_minmax(0,1fr)_320px]">
-      {/* Lista de conversas */}
-      <div
-        className={`flex min-h-0 flex-col border-r ${sel ? "hidden lg:flex" : "flex"}`}
-      >
+      {/* Lista de conversas (no celular, aparece sozinha quando nenhuma conversa está aberta) */}
+      <div className={`flex min-h-0 flex-col border-r ${sel ? "hidden lg:flex" : "flex"}`}>
         <div className="space-y-2.5 border-b px-3 py-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="font-display text-base font-bold">Monitor de conversas</div>
@@ -392,7 +499,7 @@ function Atendimento() {
         </div>
       </div>
 
-      {/* Conversa selecionada */}
+      {/* Conversa aberta (no celular, só aparece após clicar em uma conversa) */}
       {active ? (
         <div className={`min-h-0 min-w-0 flex-col ${sel ? "flex" : "hidden lg:flex"}`}>
           <div className="border-b bg-card px-4 py-3 sm:px-6 sm:py-4">
@@ -419,6 +526,20 @@ function Atendimento() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <Sheet>
+                  <SheetTrigger asChild>
+                    <Button type="button" variant="outline" size="sm" className="h-8 xl:hidden">
+                      <Info className="mr-1.5 h-3.5 w-3.5" />
+                      Detalhes
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="right" className="w-80 max-w-[90vw] overflow-y-auto">
+                    <SheetHeader className="mb-4 border-b pb-3 text-left">
+                      <SheetTitle>Informações da conversa</SheetTitle>
+                    </SheetHeader>
+                    {detailsPanel}
+                  </SheetContent>
+                </Sheet>
                 <Link
                   to="/clientes/$id"
                   params={{ id: active.id }}
@@ -429,6 +550,7 @@ function Atendimento() {
                 <DeleteCustomer id={active.id} name={active.name} conversation />
               </div>
             </div>
+
             <div className="mt-3 flex gap-3 rounded-lg bg-primary/8 p-3 ring-1 ring-primary/20">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <div className="text-sm">
@@ -439,24 +561,14 @@ function Atendimento() {
                     : "Configure a OpenAI para gerar resumos.")}
               </div>
             </div>
+
             <div className="mt-2 flex flex-wrap gap-1">
               {active.tags.map((t) => (
                 <TagBadge key={t} tag={t} />
               ))}
             </div>
-            {tour && (
-              <div className="mt-3 flex max-w-md items-center gap-3 rounded-lg border bg-card p-2.5">
-                <img src={tour.image} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
-                <div className="min-w-0">
-                  <div className="text-xs text-muted-foreground">Passeio de interesse</div>
-                  <div className="truncate text-sm font-semibold">{tour.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {tour.location} · {brl(tour.price)}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
+
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-muted/40 px-4 py-4 sm:px-6">
             <div className="text-center text-xs text-muted-foreground">
               Buffer enxuto: últimas {BUFFER_SIZE} mensagens
@@ -487,6 +599,7 @@ function Atendimento() {
             ))}
             <div ref={end} />
           </div>
+
           <div className="space-y-1 border-t bg-card p-3 text-sm sm:p-4">
             <p className="font-medium">Somente leitura · Continue a conversa no WhatsApp</p>
             <p className="text-xs text-muted-foreground">
@@ -506,65 +619,9 @@ function Atendimento() {
         </div>
       )}
 
-      {/* Painel lateral de tags e cobrança */}
+      {/* Coluna direita desktop: Tags, Cobrança e Passeio de interesse */}
       {active && (
-        <aside className="hidden space-y-6 overflow-y-auto border-l p-5 xl:block">
-          <div>
-            <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Tags</div>
-            <div className="flex flex-wrap gap-1">
-              {active.tags.map((t) => (
-                <TagBadge
-                  key={t}
-                  tag={t}
-                  onRemove={() =>
-                    setTags(
-                      active.id,
-                      active.tags.filter((x) => x !== t)
-                    )
-                  }
-                />
-              ))}
-            </div>
-            <form
-              className="mt-2 flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (newTag) {
-                  setTags(active.id, [...new Set([...active.tags, newTag])]);
-                  setNewTag("");
-                }
-              }}
-            >
-              <Input
-                value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
-                placeholder="ex: fechado"
-                className="h-8"
-              />
-              <Button size="sm" variant="outline">
-                <Plus className="h-3 w-3" />
-              </Button>
-            </form>
-          </div>
-          <div>
-            <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Cobrança</div>
-            {active.pendingPayment ? (
-              <div className="rounded-lg border p-3 text-sm">
-                {active.pendingPayment.method} de {brl(active.pendingPayment.value)}
-                <div
-                  className={`text-xs ${
-                    active.pendingPayment.expiresAt < Date.now() ? "text-destructive" : "text-muted-foreground"
-                  }`}
-                >
-                  {active.pendingPayment.expiresAt < Date.now() ? "Expirado" : "Expira"}{" "}
-                  {new Date(active.pendingPayment.expiresAt).toLocaleString("pt-BR")}
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">Sem cobrança registrada.</p>
-            )}
-          </div>
-        </aside>
+        <aside className="hidden overflow-y-auto border-l p-5 xl:block">{detailsPanel}</aside>
       )}
     </div>
   );
