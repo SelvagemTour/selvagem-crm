@@ -24,7 +24,8 @@ export function buildMessages(customer: Customer, tours: Tour[]) {
   ].join("\n");
   const catalog = tours.length ? tours.map((t) => `- ${t.name} (${t.location})`).join("\n") : "(catálogo vazio: use o nome do passeio citado na conversa)";
   const chat = customer.buffer.map((m) => `${m.from === "cliente" ? "Cliente" : "Equipe"}: ${m.text}`).join("\n");
-  const user = `Catálogo de passeios:\n${catalog}\n\nCliente: ${customer.name}\nTags atuais: ${customer.tags.join(", ") || "nenhuma"}\nResumo anterior: ${customer.summary || "nenhum"}\n\nÚltimas mensagens:\n${chat}`;
+  const channelLine = customer.channelName || customer.instance ? `\nCanal: ${customer.channelName ?? customer.instance}` : "";
+  const user = `Catálogo de passeios:\n${catalog}\n\nCliente: ${customer.name}${channelLine}\nTags atuais: ${customer.tags.join(", ") || "nenhuma"}\nResumo anterior: ${customer.summary || "nenhum"}\n\nÚltimas mensagens:\n${chat}`;
   return [{ role: "system" as const, content: system }, { role: "user" as const, content: user }];
 }
 
